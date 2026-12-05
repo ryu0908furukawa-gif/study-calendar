@@ -28,10 +28,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   <div class="auth"><button id="loginBtn" class="primary">Googleでログイン</button><button id="logoutBtn" class="hide">ログアウト</button></div>
  </div>
  <nav id="nav">
-  <button class="active" data-page="calendar">カレンダー</button><button data-page="tasks">タスク</button><button data-page="study">勉強記録</button><button data-page="planner">学習計画</button><button data-page="goals">目標・模試</button><button data-page="settings">設定</button>
+  <button data-page="dashboard">ダッシュボード</button><button class="active" data-page="calendar">カレンダー</button><button data-page="tasks">タスク</button><button data-page="study">勉強記録</button><button data-page="planner">学習計画</button><button data-page="goals">目標・模試</button><button data-page="settings">設定</button>
  </nav>
 </header>
 <main>
+<section id="page-dashboard" class="hide">
+ <div class="panel"><div class="title">学習ダッシュボード</div><p class="muted small">勉強時間・参考書の進捗・模試の記録をまとめて確認できるよ。</p><div id="dashboardStats" class="stats"></div></div>
+ <div class="panel"><h3 class="section-title">教科別の勉強時間</h3><div id="dashboardSubjects"></div></div>
+ <div class="panel"><h3 class="section-title">参考書の周回進捗</h3><div id="dashboardBooks"></div></div>
+ <div class="panel"><h3 class="section-title">模試の記録</h3><div id="dashboardMocks"></div></div>
+</section>
 <section id="page-calendar">
  <div class="panel">
   <div class="calendar-head"><div><div class="title">カレンダー</div><div class="muted small" id="calendarSub"></div></div>
@@ -39,7 +45,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   </div>
   <div class="row between wrap" style="margin-bottom:10px"><div class="monthlabel" id="monthLabel"></div><div class="actions"><button class="viewbtn active" data-view="month">月</button><button class="viewbtn" data-view="week">週</button><button class="viewbtn" data-view="day">日</button></div></div>
   <div id="calendarGrid" class="calendar-grid"></div>
-  <div class="day-detail"><div class="row between"><b id="selectedDateLabel">選択した日</b><button class="ghost small" id="addSelectedBtn">＋ 予定を追加</button></div><div id="selectedEvents"></div></div>
+  <div class="day-detail"><div class="row between"><b id="selectedDateLabel">選択した日</b><button class="ghost small" id="addSelectedBtn">＋ 予定を追加</button></div><div class="row wrap" style="margin:10px 0;gap:7px"><button class="ghost small" id="selectAllDayEvents">この日の予定をすべて選択</button><button class="danger small" id="bulkDeleteEvents" disabled>選択した予定を一括削除（0件）</button></div><div id="selectedEvents"></div></div>
  </div>
  <div class="panel"><h3 class="section-title">今日のサマリー</h3><div class="stats" id="summaryStats"></div></div>
 </section>
@@ -50,7 +56,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div class="panel"><div class="row between"><div><div class="title">勉強記録</div><div class="muted small">教科ごとの学習時間を記録</div></div><button class="primary" id="addStudyBtn">＋ 記録</button></div><div id="studySummary" style="margin-top:14px"></div><div id="studyList"></div></div>
 </section>
 <section id="page-planner" class="hide">
- <div class="panel"><div class="title">参考書から学習計画を作成</div><p class="muted small">範囲・期限・休みの曜日を設定すると、1日ごとのページ数を自動で割り振り、確認後にカレンダーへ登録できるよ。</p>
+ <div class="panel"><div class="title">参考書から学習計画を作成</div><p class="muted small">範囲・期限・休みの曜日・周回数を設定すると、周回順にページ数を自動配分。配分方法も選べるよ。</p>
  <form id="plannerForm">
   <div class="formgrid">
    <div class="field full"><label>参考書・教材名</label><input id="bookName" required placeholder="例：化学基礎センサー"></div>
@@ -59,6 +65,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
    <div class="field"><label>開始ページ</label><input id="pageStart" type="number" min="1" required placeholder="48"></div>
    <div class="field"><label>終了ページ</label><input id="pageEnd" type="number" min="1" required placeholder="120"></div>
    <div class="field"><label>期限</label><input id="planEnd" type="date" required></div>
+   <div class="field"><label>何周する？</label><select id="roundCount"><option value="1">1周</option><option value="2">2周</option><option value="3" selected>3周</option><option value="4">4周</option><option value="5">5周</option><option value="6">6周</option><option value="7">7周</option><option value="8">8周</option><option value="9">9周</option><option value="10">10周</option></select></div>
+   <div class="field"><label>周回ごとの配分</label><select id="roundMode"><option value="same">① 毎周同じペース</option><option value="faster" selected>② 周回ごとに速くする</option></select></div>
    <div class="field"><label>1日のページ数上限（任意）</label><input id="dailyCap" type="number" min="1" placeholder="空欄なら均等"></div>
    <div class="field full"><label>休みにする曜日</label><div class="weekday-picks" id="weekdayPicks"></div></div>
    <div class="field full"><label>特定の休みの日（任意・カンマ区切り）</label><input id="extraDaysOff" placeholder="例：2026-12-12, 2026-12-18"></div>
@@ -95,7 +103,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyCMrS28-QmDDh-VhyjJlfK02ekF7Y3LK-U",
+ apiKey: "AIzaSyCMrS28-QmDdH-VhyjJlfK02ekF7Y3LK-U",
  authDomain: "mystudycalender.firebaseapp.com",
  projectId: "mystudycalender",
  storageBucket: "mystudycalender.firebasestorage.app",
@@ -107,6 +115,7 @@ const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString
 const uid=()=>Math.random().toString(36).slice(2,10);
 const blank=()=>({events:[],tasks:[],studies:[],goals:[],plans:[],settings:{daysOff:[0]}});
 let data=JSON.parse(localStorage.getItem('studyCalendarData')||'null')||blank(), currentUser=null, unsubscribe=null, saveTimer=null, view='month', cursor=new Date(), selected=today(), pendingPlan=[];
+let selectedEventIds=new Set();
 function persistLocal(){localStorage.setItem('studyCalendarData',JSON.stringify(data));}
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hide');setTimeout(()=>$('toast').classList.add('hide'),2600);}
 function setSync(s){$('syncState').textContent=s;}
@@ -135,10 +144,17 @@ function renderCalendar(){
  $('calendarGrid').style.gridTemplateColumns=view==='day'?'1fr':'repeat(7,minmax(0,1fr))';$('calendarGrid').innerHTML=html;
  $('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=b.dataset.date;if(view==='day'){}renderCalendar();});
  $('selectedDateLabel').textContent=fmt(selected)+' の予定';
- let evs=data.events.filter(e=>e.date===selected).sort((a,b)=>(a.time||'').localeCompare(b.time||''));$('selectedEvents').innerHTML=evs.length?evs.map(e=>`<div class="event-item"><div><div class="event-name">${escapeHTML(e.title)}</div><div class="event-meta">${e.time||'時刻未設定'} · ${e.duration?e.duration+'分':'時間未設定'} · ${e.type==='study'?'勉強':e.type==='task'?'タスク':'予定'}</div></div><button class="ghost" data-edit-event="${e.id}">編集</button></div>`).join(''):'<div class="empty">この日の予定はまだないよ</div>';
- $('selectedEvents').querySelectorAll('[data-edit-event]').forEach(b=>b.onclick=()=>openEvent(selected,data.events.find(x=>x.id===b.dataset.editEvent)));
+ let evs=data.events.filter(e=>e.date===selected).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ selectedEventIds=new Set([...selectedEventIds].filter(id=>data.events.some(e=>e.id===id)));
+ $('selectedEvents').innerHTML=evs.length?evs.map(e=>`<div class="event-item"><label style="display:flex;align-items:flex-start;gap:8px;margin:0;flex:1"><input type="checkbox" data-bulk-event="${e.id}" ${selectedEventIds.has(e.id)?'checked':''} style="width:18px;margin-top:3px"><span><div class="event-name">${e.done?'✓ ':''}${escapeHTML(e.title)}</div><div class="event-meta">${e.time||'時刻未設定'} · ${e.duration?e.duration+'分':'時間未設定'} · ${e.type==='study'?'勉強':e.type==='task'?'タスク':'予定'}</div></span></label><div class="actions">${e.round?`<button class="ghost small" data-done-event="${e.id}">${e.done?'未完了に戻す':'完了'}</button>`:''}<button class="ghost" data-edit-event="${e.id}">編集</button></div></div>`).join(''):'<div class="empty">この日の予定はまだないよ</div>';
+ $('selectedEvents').querySelectorAll('[data-bulk-event]').forEach(c=>c.onchange=()=>{c.checked?selectedEventIds.add(c.dataset.bulkEvent):selectedEventIds.delete(c.dataset.bulkEvent);updateBulkDeleteButton();});
+ $('selectedEvents').querySelectorAll('[data-edit-event]').forEach(b=>b.onclick=()=>openEvent(selected,data.events.find(x=>x.id===b.dataset.editEvent)));$('selectedEvents').querySelectorAll('[data-done-event]').forEach(b=>b.onclick=()=>{let ev=data.events.find(x=>x.id===b.dataset.doneEvent);if(ev){ev.done=!ev.done;refresh();}});
+ updateBulkDeleteButton();
  let minutes=data.studies.filter(s=>s.date===today()).reduce((a,s)=>a+s.minutes,0),done=data.tasks.filter(t=>t.done).length;$('summaryStats').innerHTML=`<div class="stat"><span class="small muted">今日の勉強</span><strong>${minutes}分</strong></div><div class="stat"><span class="small muted">予定</span><strong>${data.events.filter(e=>e.date===today()).length}件</strong></div><div class="stat"><span class="small muted">完了タスク</span><strong>${done}件</strong></div>`;
 }
+function updateBulkDeleteButton(){let n=selectedEventIds.size,b=$('bulkDeleteEvents');b.textContent=`選択した予定を一括削除（${n}件）`;b.disabled=n===0;}
+$('selectAllDayEvents').onclick=()=>{data.events.filter(e=>e.date===selected).forEach(e=>selectedEventIds.add(e.id));renderCalendar();};
+$('bulkDeleteEvents').onclick=()=>{let ids=[...selectedEventIds].filter(id=>data.events.some(e=>e.id===id));if(!ids.length)return;if(!confirm(`${ids.length}件の予定を削除します。この操作は取り消せません。よろしいですか？`))return;data.events=data.events.filter(e=>!ids.includes(e.id));data.plans.forEach(p=>{p.eventIds=(p.eventIds||[]).filter(id=>!ids.includes(id));});selectedEventIds.clear();refresh();toast(`${ids.length}件の予定を削除したよ`);};
 function renderTasks(){$('taskList').innerHTML=data.tasks.length?data.tasks.slice().sort((a,b)=>(a.due||'').localeCompare(b.due||'')).map(t=>`<div class="listitem"><div class="row between"><label class="checkrow" style="margin:0;flex:1"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span><b style="${t.done?'text-decoration:line-through;color:#999':''}">${escapeHTML(t.title)}</b><div class="small muted">${t.subject?escapeHTML(t.subject)+' · ':''}${t.due?'期限 '+fmt(t.due):'期限なし'}</div></span></label><button class="ghost" data-edittask="${t.id}">編集</button></div>${t.note?`<div class="small muted">${escapeHTML(t.note)}</div>`:''}</div>`).join(''):'<div class="empty">タスクはまだないよ</div>';
  $('taskList').querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{let t=data.tasks.find(x=>x.id===c.dataset.task);t.done=c.checked;refresh();});$('taskList').querySelectorAll('[data-edittask]').forEach(b=>b.onclick=()=>editTask(data.tasks.find(x=>x.id===b.dataset.edittask)));}
 function editTask(t=null){$('taskForm').reset();$('taskId').value=t?.id||'';$('taskTitle').value=t?.title||'';$('taskDue').value=t?.due||'';$('taskSubject').value=t?.subject||'';$('taskNote').value=t?.note||'';$('taskDialog').showModal();}
@@ -150,18 +166,63 @@ function renderGoals(){$('goalList').innerHTML=data.goals.slice().sort((a,b)=>(b
 $('addGoalBtn').onclick=()=>{$('goalForm').reset();$('goalDate').value=today();$('goalDialog').showModal();};$('goalForm').onsubmit=e=>{e.preventDefault();data.goals.push({id:uid(),title:$('goalTitle').value,type:$('goalType').value,date:$('goalDate').value,score:$('goalScore').value,note:$('goalNote').value});$('goalDialog').close();refresh();};
 function weekdayHTML(id,days){$(id).innerHTML=['日','月','火','水','木','金','土'].map((n,i)=>`<label><input type="checkbox" value="${i}" ${days.includes(i)?'checked':''}>${n}</label>`).join('');}
 function checkedDays(id){return [...$(id).querySelectorAll('input:checked')].map(x=>Number(x.value));}
-function renderPlanner(){weekdayHTML('weekdayPicks',data.settings.daysOff||[0]);weekdayHTML('settingsWeekdays',data.settings.daysOff||[0]);$('plansList').innerHTML=data.plans.length?data.plans.slice().reverse().map(p=>`<div class="listitem"><b>${escapeHTML(p.name)}</b><div class="small muted">${escapeHTML(p.subject)} · ${p.startPage}〜${p.endPage}ページ · ${p.start}〜${p.end} · ${p.count}日分</div><button class="ghost small" data-replan="${p.id}">未完了分を再配分</button></div>`).join(''):'まだ学習計画はありません。';$('plansList').querySelectorAll('[data-replan]').forEach(b=>b.onclick=()=>replan(b.dataset.replan));}
-function buildPlan(e){e.preventDefault();let name=$('bookName').value.trim(),subject=$('bookSubject').value,start=$('planStart').value,end=$('planEnd').value,sp=Number($('pageStart').value),ep=Number($('pageEnd').value),cap=Number($('dailyCap').value)||Infinity,daysOff=checkedDays('weekdayPicks'),extra=$('extraDaysOff').value.split(',').map(x=>x.trim()).filter(Boolean);if(!name||!start||!end||!sp||ep<sp||end<start){toast('入力内容を確認してね');return;}let dates=[];for(let d=dateObj(start);d<=dateObj(end);d.setDate(d.getDate()+1)){let ds=d.toLocaleDateString('sv-SE');if(!daysOff.includes(d.getDay())&&!extra.includes(ds))dates.push(ds);}let total=ep-sp+1;if(!dates.length){toast('勉強できる日がありません');return;}if(Math.ceil(total/dates.length)>cap){toast('1日のページ数上限では期限に間に合わないよ');return;}let base=Math.floor(total/dates.length),rem=total%dates.length,cur=sp;pendingPlan=dates.map((date,i)=>{let n=base+(i<rem?1:0);n=Math.min(n,cap);let from=cur,to=cur+n-1;cur=to+1;return {date,from,to,name,subject};});$('planCount').textContent=`${pendingPlan.length}日間`;$('planInfo').textContent=`${name}：${sp}〜${ep}ページを、休みの日を除いて配分しました。`;renderPlanRows();$('planPreview').classList.remove('hide');$('planPreview').scrollIntoView({behavior:'smooth',block:'start'});}
-function renderPlanRows(){$('planRows').innerHTML=pendingPlan.map((p,i)=>`<div class="event-item"><div><b>${fmt(p.date)}</b><div class="event-meta">${p.from}〜${p.to}ページ（${p.to-p.from+1}ページ）</div></div><button class="ghost small" data-remove-plan="${i}">除外</button></div>`).join('');$('planRows').querySelectorAll('[data-remove-plan]').forEach(b=>b.onclick=()=>{pendingPlan.splice(Number(b.dataset.removePlan),1);renderPlanRows();$('planCount').textContent=`${pendingPlan.length}日間`;});}
+function renderPlanner(){weekdayHTML('weekdayPicks',data.settings.daysOff||[0]);weekdayHTML('settingsWeekdays',data.settings.daysOff||[0]);$('plansList').innerHTML=data.plans.length?data.plans.slice().reverse().map(p=>`<div class="listitem"><b>${escapeHTML(p.name)}</b><div class="small muted">${escapeHTML(p.subject)} · ${p.startPage}〜${p.endPage}ページ · ${p.start}〜${p.end} · ${p.count}日分 · ${p.rounds||1}周</div><button class="ghost small" data-replan="${p.id}">未完了分を再配分</button></div>`).join(''):'まだ学習計画はありません。';$('plansList').querySelectorAll('[data-replan]').forEach(b=>b.onclick=()=>replan(b.dataset.replan));}
+function distributePages(dates,sp,ep,name,subject,round,cap){
+ let total=ep-sp+1,base=Math.floor(total/dates.length),rem=total%dates.length,cur=sp,out=[];
+ dates.forEach((date,i)=>{let n=base+(i<rem?1:0);if(n>cap)throw Error('cap');let from=cur,to=cur+n-1;cur=to+1;out.push({date,from,to,name,subject,round});});
+ return out;
+}
+function buildPlan(e){
+ e.preventDefault();
+ let name=$('bookName').value.trim(),subject=$('bookSubject').value,start=$('planStart').value,end=$('planEnd').value,sp=Number($('pageStart').value),ep=Number($('pageEnd').value),cap=Number($('dailyCap').value)||Infinity,rounds=Number($('roundCount').value)||1,mode=$('roundMode').value,daysOff=checkedDays('weekdayPicks'),extra=$('extraDaysOff').value.split(',').map(x=>x.trim()).filter(Boolean);
+ if(!name||!start||!end||!sp||ep<sp||end<start){toast('入力内容を確認してね');return;}
+ let dates=[];for(let d=dateObj(start);d<=dateObj(end);d.setDate(d.getDate()+1)){let ds=d.toLocaleDateString('sv-SE');if(!daysOff.includes(d.getDay())&&!extra.includes(ds))dates.push(ds);}
+ if(dates.length<rounds){toast('周回数に対して勉強できる日が少なすぎるよ');return;}
+ let totalPages=ep-sp+1,weights=Array.from({length:rounds},(_,i)=>mode==='same'?1:1/(1+i*.55)),sum=weights.reduce((a,b)=>a+b,0),counts=weights.map(w=>Math.max(1,Math.floor(dates.length*w/sum)));
+ while(counts.reduce((a,b)=>a+b,0)>dates.length){let j=counts.indexOf(Math.max(...counts));if(counts[j]>1)counts[j]--;else break;}
+ while(counts.reduce((a,b)=>a+b,0)<dates.length)counts[counts.indexOf(Math.min(...counts))]++;
+ pendingPlan=[];let pos=0;
+ try{for(let r=1;r<=rounds;r++){let chunk=dates.slice(pos,pos+counts[r-1]);pos+=counts[r-1];pendingPlan.push(...distributePages(chunk,sp,ep,name,subject,r,cap));}}catch{pendingPlan=[];toast('1日のページ数上限では期限に間に合わないよ');return;}
+ $('planCount').textContent=`${pendingPlan.length}日間・${rounds}周`;$('planInfo').textContent=`${name}：${sp}〜${ep}ページを${rounds}周。${mode==='same'?'毎周同じペース':'後の周回ほど短い期間で進める'}設定で、1周目から順番に配分しました。`;renderPlanRows();$('planPreview').classList.remove('hide');$('planPreview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderPlanRows(){
+ $('planRows').innerHTML=pendingPlan.map((p,i)=>`<div class="event-item"><div><b>${fmt(p.date)} · ${p.round}周目</b><div class="event-meta">${p.from}〜${p.to}ページ（${p.to-p.from+1}ページ）</div></div><button class="ghost small" data-remove-plan="${i}">除外</button></div>`).join('');
+ $('planRows').querySelectorAll('[data-remove-plan]').forEach(b=>b.onclick=()=>{pendingPlan.splice(Number(b.dataset.removePlan),1);renderPlanRows();$('planCount').textContent=`${pendingPlan.length}日間`;});
+}
 $('plannerForm').onsubmit=buildPlan;$('cancelPlan').onclick=()=>$('planPreview').classList.add('hide');
-$('registerPlan').onclick=()=>{if(!pendingPlan.length){toast('登録する予定がありません');return;}let planId=uid(),first=pendingPlan[0],last=pendingPlan[pendingPlan.length-1];pendingPlan.forEach(p=>data.events.push({id:uid(),title:`${p.name} ${p.from}〜${p.to}ページ`,date:p.date,type:'study',time:'',duration:0,note:`${p.subject}・自動学習計画`}));data.plans.push({id:planId,name:first.name,subject:first.subject,start:first.date,end:last.date,startPage:Number($('pageStart').value),endPage:Number($('pageEnd').value),count:pendingPlan.length,eventIds:data.events.slice(-pendingPlan.length).map(e=>e.id)});pendingPlan=[];$('planPreview').classList.add('hide');refresh();toast('学習予定をカレンダーに登録したよ！');showPage('calendar');};
-function replan(id){let p=data.plans.find(x=>x.id===id);if(!p)return;let evs=data.events.filter(e=>p.eventIds.includes(e.id));let remaining=evs.filter(e=>e.date>=today());if(!remaining.length){toast('再配分する予定がありません');return;}let start=prompt('再配分の開始日（YYYY-MM-DD）',today());if(!start)return;let end=prompt('新しい期限（YYYY-MM-DD）',p.end);if(!end)return;let off=data.settings.daysOff||[0],dates=[];for(let d=dateObj(start);d<=dateObj(end);d.setDate(d.getDate()+1))if(!off.includes(d.getDay()))dates.push(d.toLocaleDateString('sv-SE'));let pages=[];remaining.forEach(e=>{let m=e.title.match(/(\d+)〜(\d+)ページ/);if(m)for(let n=Number(m[1]);n<=Number(m[2]);n++)pages.push(n);});if(!dates.length||!pages.length){toast('再配分できる日付・ページがありません');return;}let base=Math.floor(pages.length/dates.length),rem=pages.length%dates.length,idx=0;remaining.forEach(e=>data.events=data.events.filter(x=>x.id!==e.id));let newIds=[];dates.forEach((date,i)=>{if(idx>=pages.length)return;let n=base+(i<rem?1:0),from=pages[idx],to=pages[Math.min(idx+n,pages.length)-1];idx+=n;let ev={id:uid(),title:`${p.name} ${from}〜${to}ページ`,date,type:'study',note:`${p.subject}・再配分`};data.events.push(ev);newIds.push(ev.id);});p.eventIds=evs.filter(e=>e.date<today()).map(e=>e.id).concat(newIds);p.end=end;refresh();toast('残りの学習予定を再配分したよ');}
+$('registerPlan').onclick=()=>{
+ if(!pendingPlan.length){toast('登録する予定がありません');return;}
+ let planId=uid(),first=pendingPlan[0],last=pendingPlan[pendingPlan.length-1],eventIds=[];
+ pendingPlan.forEach(p=>{let ev={id:uid(),title:`${p.name} ${p.from}〜${p.to}ページ`,date:p.date,type:'study',time:'',duration:0,done:false,round:p.round,note:`${p.subject}・${p.round}周目・自動学習計画`};data.events.push(ev);eventIds.push(ev.id);});
+ data.plans.push({id:planId,name:first.name,subject:first.subject,start:first.date,end:last.date,startPage:Number($('pageStart').value),endPage:Number($('pageEnd').value),count:pendingPlan.length,rounds:Number($('roundCount').value)||1,mode:$('roundMode').value,eventIds});
+ pendingPlan=[];$('planPreview').classList.add('hide');refresh();toast('学習予定をカレンダーに登録したよ！');showPage('calendar');
+};
+function replan(id){
+ let p=data.plans.find(x=>x.id===id);if(!p)return;let evs=data.events.filter(e=>p.eventIds.includes(e.id)),remaining=evs.filter(e=>!e.done&&e.date>=today());if(!remaining.length){toast('再配分する未完了予定がありません');return;}
+ let start=prompt('再配分の開始日（YYYY-MM-DD）',today());if(!start)return;let end=prompt('新しい期限（YYYY-MM-DD）',p.end);if(!end)return;
+ let off=data.settings.daysOff||[0],dates=[];for(let d=dateObj(start);d<=dateObj(end);d.setDate(d.getDate()+1))if(!off.includes(d.getDay()))dates.push(d.toLocaleDateString('sv-SE'));
+ let groups={};remaining.forEach(e=>{let m=e.title.match(/(\d+)〜(\d+)ページ/);if(m){let r=e.round||Number((e.note||'').match(/(\d+)周目/)?.[1])||1;(groups[r]??=[]);for(let n=Number(m[1]);n<=Number(m[2]);n++)groups[r].push(n);}});
+ let rounds=Object.keys(groups).map(Number).sort((a,b)=>a-b);if(!dates.length||!rounds.length||dates.length<rounds.length){toast('再配分できる日付が足りません。期限を延ばしてね');return;}
+ remaining.forEach(e=>data.events=data.events.filter(x=>x.id!==e.id));let newIds=[],cursor=0;
+ for(let ri=0;ri<rounds.length;ri++){let r=rounds[ri],pages=groups[r],leftRounds=rounds.length-ri,slots=Math.max(1,Math.floor((dates.length-cursor)/leftRounds)),chunk=dates.slice(cursor,cursor+slots);cursor+=slots;let base=Math.floor(pages.length/chunk.length),rem=pages.length%chunk.length,idx=0;chunk.forEach((date,i)=>{if(idx>=pages.length)return;let n=base+(i<rem?1:0),from=pages[idx],to=pages[Math.min(idx+n,pages.length)-1];idx+=n;let ev={id:uid(),title:`${p.name} ${from}〜${to}ページ`,date,type:'study',done:false,round:r,note:`${p.subject}・${r}周目・再配分`};data.events.push(ev);newIds.push(ev.id);});}
+ p.eventIds=evs.filter(e=>e.done||e.date<today()).map(e=>e.id).concat(newIds);p.end=end;refresh();toast('未完了分を周回順に再配分したよ');
+}
 $('saveSettings').onclick=()=>{data.settings.daysOff=checkedDays('settingsWeekdays');refresh();toast('休みの曜日を保存したよ');};
 $('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='study-calendar-backup.json';a.click();URL.revokeObjectURL(a.href);};
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.events||!x.tasks)throw Error();data={...blank(),...x};refresh();toast('バックアップを読み込んだよ');}catch{toast('ファイルを読み込めませんでした');}};
-function renderAll(){renderCalendar();renderTasks();renderStudy();renderGoals();renderPlanner();$('accountInfo').textContent=currentUser?`ログイン中：${currentUser.email}`:'未ログイン';}
+
+function renderDashboard(){
+ let now=new Date(),month=now.toLocaleDateString('sv-SE').slice(0,7),thisMonth=data.studies.filter(x=>(x.date||'').startsWith(month)).reduce((a,x)=>a+(Number(x.minutes)||0),0),all=data.studies.reduce((a,x)=>a+(Number(x.minutes)||0),0),completed=data.events.filter(e=>e.round&&e.done).length,totalPlan=data.events.filter(e=>e.round).length;
+ $('dashboardStats').innerHTML=`<div class="stat"><span class="small muted">今月の勉強時間</span><strong>${Math.floor(thisMonth/60)}時間${thisMonth%60}分</strong></div><div class="stat"><span class="small muted">累計勉強時間</span><strong>${Math.floor(all/60)}時間${all%60}分</strong></div><div class="stat"><span class="small muted">学習予定の達成</span><strong>${totalPlan?Math.round(completed/totalPlan*100):0}%</strong></div>`;
+ let totals={};data.studies.forEach(x=>totals[x.subject]=(totals[x.subject]||0)+x.minutes);$('dashboardSubjects').innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(k)}</b><span>${Math.floor(v/60)}時間${v%60}分</span></div><div class="progress"><span style="width:${all?v/all*100:0}%"></span></div></div>`).join('')||'<div class="empty">勉強記録を追加すると、ここに表示されるよ</div>';
+ $('dashboardBooks').innerHTML=data.plans.map(p=>{let evs=data.events.filter(e=>p.eventIds?.includes(e.id)),done=evs.filter(e=>e.done).length,allN=evs.length,rounds=Array.from({length:p.rounds||1},(_,i)=>i+1).map(r=>{let group=evs.filter(e=>(e.round||1)===r),gd=group.filter(e=>e.done).length;return `<div class="small muted">${r}周目：${gd}/${group.length}日完了</div>`}).join('');return `<div class="listitem"><div class="row between"><b>${escapeHTML(p.name)}</b><span class="small">${allN?Math.round(done/allN*100):0}%</span></div><div class="progress"><span style="width:${allN?done/allN*100:0}%"></span></div><div class="small muted">${p.startPage}〜${p.endPage}ページ · ${p.rounds||1}周</div>${rounds}</div>`}).join('')||'<div class="empty">学習計画を作成すると、周回ごとの進捗が表示されるよ</div>';
+ let mocks=data.goals.filter(g=>g.type==='模試').sort((a,b)=>(b.date||'').localeCompare(a.date||''));$('dashboardMocks').innerHTML=mocks.map(g=>`<div class="listitem"><b>${escapeHTML(g.title)}</b><div class="small muted">${g.date?fmt(g.date):''} · ${escapeHTML(g.score||'得点未入力')}</div>${g.note?`<div class="small muted">${escapeHTML(g.note)}</div>`:''}</div>`).join('')||'<div class="empty">「目標・模試」から模試の結果を記録してね</div>';
+}
+
+function renderAll(){renderDashboard();renderCalendar();renderTasks();renderStudy();renderGoals();renderPlanner();$('accountInfo').textContent=currentUser?`ログイン中：${currentUser.email}`:'未ログイン';}
 $('loginBtn').onclick=async()=>{try{await signInWithPopup(auth,provider);}catch(e){console.error(e);toast('ログインに失敗しました：'+e.code);}};
 $('logoutBtn').onclick=()=>signOut(auth);
+
 onAuthStateChanged(auth,async user=>{currentUser=user;$('loginBtn').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);if(unsubscribe){unsubscribe();unsubscribe=null;}if(user){setSync('Googleアカウントに接続中…');const ref=doc(db,'users',user.uid,'appData','main');try{let snap=await getDoc(ref);if(snap.exists()&&snap.data().payload){data={...blank(),...snap.data().payload};persistLocal();}else{await setDoc(ref,{payload:data,updatedAt:Date.now()});}unsubscribe=onSnapshot(ref,s=>{if(s.exists()&&s.data().payload){data={...blank(),...s.data().payload};persistLocal();renderAll();setSync('✓ Googleアカウントに同期済み');}},err=>{console.error(err);setSync('同期エラー：ルールを確認');});setSync('✓ Googleアカウントに同期済み');}catch(e){console.error(e);setSync('同期できません：Firestore設定を確認');toast('クラウド同期に失敗しました');}}else setSync('この端末に保存中');renderAll();});
 $('planStart').value=today();let future=new Date();future.setDate(future.getDate()+14);$('planEnd').value=future.toLocaleDateString('sv-SE');$('studyDate').value=today();renderAll();
 </script>
