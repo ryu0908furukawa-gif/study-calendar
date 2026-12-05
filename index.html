@@ -91,7 +91,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <div id="toast" class="toast hide"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -160,9 +160,8 @@ $('saveSettings').onclick=()=>{data.settings.daysOff=checkedDays('settingsWeekda
 $('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='study-calendar-backup.json';a.click();URL.revokeObjectURL(a.href);};
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.events||!x.tasks)throw Error();data={...blank(),...x};refresh();toast('バックアップを読み込んだよ');}catch{toast('ファイルを読み込めませんでした');}};
 function renderAll(){renderCalendar();renderTasks();renderStudy();renderGoals();renderPlanner();$('accountInfo').textContent=currentUser?`ログイン中：${currentUser.email}`:'未ログイン';}
-$('loginBtn').onclick=async()=>{try{await signInWithRedirect(auth,provider);}catch(e){toast('ログインを開始できませんでした：'+e.message);}};
+$('loginBtn').onclick=async()=>{try{await signInWithPopup(auth,provider);}catch(e){console.error(e);toast('ログインに失敗しました：'+e.code);}};
 $('logoutBtn').onclick=()=>signOut(auth);
-getRedirectResult(auth).catch(e=>{console.error(e);toast('Googleログインに失敗しました。設定を確認してね');});
 onAuthStateChanged(auth,async user=>{currentUser=user;$('loginBtn').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);if(unsubscribe){unsubscribe();unsubscribe=null;}if(user){setSync('Googleアカウントに接続中…');const ref=doc(db,'users',user.uid,'appData','main');try{let snap=await getDoc(ref);if(snap.exists()&&snap.data().payload){data={...blank(),...snap.data().payload};persistLocal();}else{await setDoc(ref,{payload:data,updatedAt:Date.now()});}unsubscribe=onSnapshot(ref,s=>{if(s.exists()&&s.data().payload){data={...blank(),...s.data().payload};persistLocal();renderAll();setSync('✓ Googleアカウントに同期済み');}},err=>{console.error(err);setSync('同期エラー：ルールを確認');});setSync('✓ Googleアカウントに同期済み');}catch(e){console.error(e);setSync('同期できません：Firestore設定を確認');toast('クラウド同期に失敗しました');}}else setSync('この端末に保存中');renderAll();});
 $('planStart').value=today();let future=new Date();future.setDate(future.getDate()+14);$('planEnd').value=future.toLocaleDateString('sv-SE');$('studyDate').value=today();renderAll();
 </script>
