@@ -44,7 +44,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   <div class="calendar-head"><div><div class="title">カレンダー</div><div class="muted small" id="calendarSub"></div></div>
    <div class="actions"><button id="prevMonth">‹</button><button id="todayBtn">今日</button><button id="nextMonth">›</button><button class="primary" id="addEventBtn">＋ 予定</button></div>
   </div>
-  <div class="row between wrap" style="margin-bottom:10px"><div class="monthlabel" id="monthLabel"></div><div class="actions"><select id="weekStartSelect" aria-label="カレンダーの週の開始曜日" style="width:auto;padding:8px 10px"><option value="1">月曜始まり</option><option value="0">日曜始まり</option></select><button class="viewbtn active" data-view="month">月</button><button class="viewbtn" data-view="week">週</button><button class="viewbtn" data-view="day">日</button></div></div>
+  <div class="row between wrap" style="margin-bottom:10px"><div class="monthlabel" id="monthLabel"></div><div class="actions"><button class="viewbtn active" data-view="month">月</button><button class="viewbtn" data-view="week">週</button><button class="viewbtn" data-view="day">日</button></div></div>
   <div id="calendarGrid" class="calendar-grid"></div>
   <div class="day-detail"><div class="row between"><b id="selectedDateLabel">選択した日</b><button class="ghost small" id="addSelectedBtn">＋ 予定を追加</button></div><div class="row wrap" style="margin:10px 0;gap:7px"><button class="ghost small" id="selectAllDayEvents">この日の予定をすべて選択</button><button class="danger small" id="bulkDeleteEvents" disabled>選択した予定を一括削除（0件）</button></div><div id="selectedEvents"></div></div>
  </div>
@@ -57,7 +57,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div class="panel">
   <div class="title">勉強時間を計測</div><p class="muted small">計測した勉強時間は、終了時に勉強記録とダッシュボードへ自動で追加されるよ。</p>
   <div class="formgrid" style="margin-top:14px">
-   <div class="field"><label>教科</label><select id="timerSubject"><option>英語</option><option>数学</option><option>国語</option><option>社会</option><option>物理</option><option>化学</option><option>生物</option><option>地理</option><option>情報</option><option>その他</option></select></div>
+   <div class="field"><label>教科</label><select id="timerSubject"><option>英語</option><option>数学</option><option>国語</option><option>物理</option><option>化学</option><option>生物</option><option>地理</option><option>情報</option><option>その他</option></select></div>
    <div class="field"><label>教材名</label><input id="timerMaterial" placeholder="例：青チャート"></div>
    <div class="field full"><label>学習内容（任意）</label><input id="timerContent" placeholder="例：数列・例題20〜25"></div>
   </div>
@@ -79,7 +79,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <form id="plannerForm">
   <div class="formgrid">
    <div class="field full"><label>参考書・教材名</label><input id="bookName" required placeholder="例：化学基礎センサー"></div>
-   <div class="field"><label>教科</label><select id="bookSubject"><option>英語</option><option>数学</option><option>国語</option><option>社会</option><option>物理</option><option>化学</option><option>生物</option><option>地理</option><option>情報</option><option>その他</option></select></div>
+   <div class="field"><label>教科</label><select id="bookSubject"><option>英語</option><option>数学</option><option>国語</option><option>物理</option><option>化学</option><option>生物</option><option>地理</option><option>情報</option><option>その他</option></select></div>
    <div class="field"><label>開始日</label><input id="planStart" type="date" required></div>
    <div class="field"><label>開始ページ</label><input id="pageStart" type="number" min="1" required placeholder="48"></div>
    <div class="field"><label>終了ページ</label><input id="pageEnd" type="number" min="1" required placeholder="120"></div>
@@ -113,7 +113,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div class="field full"><label>メモ</label><textarea id="eventNote" rows="2"></textarea></div>
  </div><div class="form-actions"><button type="button" class="danger hide" id="deleteEventBtn">削除</button><button type="submit" class="primary">保存</button></div></form></dialog>
 <dialog id="taskDialog"><div class="dialog-head"><b>タスク</b><button class="ghost" data-close="taskDialog">閉じる</button></div><form id="taskForm"><input type="hidden" id="taskId"><div class="formgrid"><div class="field full"><label>タスク名</label><input id="taskTitle" required></div><div class="field"><label>期限</label><input id="taskDue" type="date"></div><div class="field"><label>教科</label><input id="taskSubject" placeholder="数学など"></div><div class="field full"><label>メモ</label><textarea id="taskNote" rows="2"></textarea></div></div><div class="form-actions"><button type="submit" class="primary">保存</button></div></form></dialog>
-<dialog id="studyDialog"><div class="dialog-head"><b>勉強記録</b><button class="ghost" data-close="studyDialog">閉じる</button></div><form id="studyForm"><div class="formgrid"><div class="field"><label>日付</label><input id="studyDate" type="date" required></div><div class="field"><label>教科</label><select id="studySubject"><option>英語</option><option>数学</option><option>国語</option><option>社会</option><option>物理</option><option>化学</option><option>生物</option><option>地理</option><option>情報</option><option>その他</option></select></div><div class="field"><label>勉強時間（分）</label><input id="studyMinutes" type="number" min="1" required></div><div class="field"><label>教材</label><input id="studyMaterial" placeholder="例：ターゲット1900"></div><div class="field full"><label>内容</label><input id="studyContent" placeholder="例：英文解釈"></div></div><div class="form-actions"><button type="submit" class="primary">記録する</button></div></form></dialog>
+<dialog id="studyDialog"><div class="dialog-head"><b>勉強記録</b><button class="ghost" data-close="studyDialog">閉じる</button></div><form id="studyForm"><div class="formgrid"><div class="field"><label>日付</label><input id="studyDate" type="date" required></div><div class="field"><label>教科</label><select id="studySubject"><option>英語</option><option>数学</option><option>国語</option><option>物理</option><option>化学</option><option>生物</option><option>地理</option><option>情報</option><option>その他</option></select></div><div class="field"><label>勉強時間（分）</label><input id="studyMinutes" type="number" min="1" required></div><div class="field"><label>教材</label><input id="studyMaterial" placeholder="例：ターゲット1900"></div><div class="field full"><label>内容</label><input id="studyContent" placeholder="例：英文解釈"></div></div><div class="form-actions"><button type="submit" class="primary">記録する</button></div></form></dialog>
 <dialog id="goalDialog"><div class="dialog-head"><b>目標・模試を記録</b><button class="ghost" data-close="goalDialog">閉じる</button></div><form id="goalForm"><div class="formgrid"><div class="field full"><label>名称</label><input id="goalTitle" required placeholder="例：全統模試・数学"></div><div class="field"><label>種類</label><select id="goalType"><option>目標</option><option>模試</option></select></div><div class="field"><label>日付</label><input id="goalDate" type="date"></div><div class="field"><label>目標・得点</label><input id="goalScore" placeholder="例：偏差値65 / 150点"></div><div class="field"><label>メモ</label><input id="goalNote"></div></div><div class="form-actions"><button type="submit" class="primary">保存</button></div></form></dialog>
 <div id="toast" class="toast hide"></div>
 <script type="module">
@@ -134,7 +134,7 @@ const $=id=>document.getElementById(id);
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 const today=()=>dateKey(new Date());
 const uid=()=>Math.random().toString(36).slice(2,10);
-const blank=()=>({events:[],tasks:[],studies:[],goals:[],plans:[],settings:{daysOff:[0],weekStartDay:1}});
+const blank=()=>({events:[],tasks:[],studies:[],goals:[],plans:[],settings:{daysOff:[0]}});
 let data=JSON.parse(localStorage.getItem('studyCalendarData')||'null')||blank(), currentUser=null, unsubscribe=null, saveTimer=null, view='month', cursor=new Date(), selected=today(), pendingPlan=[];
 let selectedEventIds=new Set();
 function persistLocal(){localStorage.setItem('studyCalendarData',JSON.stringify(data));}
@@ -142,10 +142,7 @@ function toast(s){$('toast').textContent=s;$('toast').classList.remove('hide');s
 function setSync(s){$('syncState').textContent=s;}
 function saveCloud(){persistLocal();if(!currentUser)return;clearTimeout(saveTimer);setSync('クラウドに同期中…');saveTimer=setTimeout(async()=>{try{await setDoc(doc(db,'users',currentUser.uid,'appData','main'),{payload:data,updatedAt:Date.now()});setSync('✓ Googleアカウントに同期済み');}catch(e){setSync('同期エラー：通信を確認');console.error(e);}},500);}
 function refresh(){persistLocal();renderAll();saveCloud();}
-function dateObj(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
-function normalizedDaysOff(days=data.settings?.daysOff){if(!Array.isArray(days))return [0];return [...new Set(days.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6))];}
-function weekStartDay(){return Number(data.settings?.weekStartDay)===0?0:1;}
-data.settings={...blank().settings,...(data.settings||{})};data.settings.daysOff=normalizedDaysOff(data.settings.daysOff);
+function dateObj(s){let [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d,12,0,0,0);}
 function fmt(s){if(!s)return '';let d=dateObj(s);return `${d.getMonth()+1}/${d.getDate()} (${['日','月','火','水','木','金','土'][d.getDay()]})`;}
 function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function showPage(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hide'));$('page-'+p).classList.remove('hide');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));}
@@ -155,7 +152,7 @@ function openEvent(date=today(),ev=null){$('eventForm').reset();$('eventId').val
 $('addEventBtn').onclick=()=>openEvent(selected);$('addSelectedBtn').onclick=()=>openEvent(selected);
 $('eventForm').onsubmit=e=>{e.preventDefault();let id=$('eventId').value,ev={id:id||uid(),title:$('eventTitle').value.trim(),date:$('eventDate').value,type:$('eventType').value,time:$('eventTime').value,duration:Number($('eventDuration').value)||0,note:$('eventNote').value};if(id)data.events=data.events.map(x=>x.id===id?ev:x);else data.events.push(ev);selected=ev.date;$('eventDialog').close();refresh();toast('予定を保存したよ');};
 $('deleteEventBtn').onclick=()=>{let id=$('eventId').value;data.events=data.events.filter(x=>x.id!==id);$('eventDialog').close();refresh();toast('予定を削除したよ');};
-$('prevMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);renderCalendar();};$('nextMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);renderCalendar();};$('todayBtn').onclick=()=>{cursor=new Date();selected=today();renderCalendar();};
+$('prevMonth').onclick=()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1,12);renderCalendar();};$('nextMonth').onclick=()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1,12);renderCalendar();};$('todayBtn').onclick=()=>{cursor=new Date();selected=today();renderCalendar();};
 document.querySelectorAll('.viewbtn').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('.viewbtn').forEach(x=>x.classList.toggle('active',x===b));renderCalendar();});
 function findPlanForEvent(ev){return data.plans.find(p=>(p.eventIds||[]).includes(ev.id))||data.plans.find(p=>p.id===ev.planId);}
 function pageRangeFromEvent(ev){
@@ -181,8 +178,8 @@ function redistributeMissedPlanEvent(id){
  let ev=data.events.find(x=>x.id===id);if(!ev)return;
  let plan=findPlanForEvent(ev),range=pageRangeFromEvent(ev);
  if(!plan||!range){toast('ページ範囲を読み取れないため、再配分できません');return;}
- let [from,to]=range,day=dateObj(ev.date),weekEnd=new Date(day);weekEnd.setDate(day.getDate()+((weekStartDay()+6-day.getDay()+7)%7));
- let off=normalizedDaysOff(),dates=[];
+ let [from,to]=range,day=dateObj(ev.date),weekEnd=new Date(day);weekEnd.setDate(day.getDate()+(6-day.getDay()));
+ let off=data.settings.daysOff||[0],dates=[];
  for(let d=new Date(day);d<=weekEnd;d.setDate(d.getDate()+1)){
   let ds=dateKey(d);if(ds>ev.date&&!off.includes(d.getDay()))dates.push(ds);
  }
@@ -197,37 +194,25 @@ function redistributeMissedPlanEvent(id){
  refresh();toast(`未完了の${from}〜${to}ページを今週の残り${chunks}日間に再配分したよ`);
 }
 function renderCalendar(){
- let y=cursor.getFullYear(),m=cursor.getMonth(),weekStart=weekStartDay();
- $('monthLabel').textContent=`${y}年 ${m+1}月`;
- $('calendarSub').textContent=view==='month'?'月ごとの予定':view==='week'?'週ごとの予定':'1日の予定';
- $('weekStartSelect').value=String(weekStart);
- let start=view==='month'?new Date(y,m,1):view==='week'?new Date(dateObj(selected).getFullYear(),dateObj(selected).getMonth(),dateObj(selected).getDate()-((dateObj(selected).getDay()-weekStart+7)%7)):dateObj(selected);
- let first=view==='month'?(new Date(y,m,1).getDay()-weekStart+7)%7:0;
- let count=view==='month'?new Date(y,m+1,0).getDate():view==='week'?7:1;
- let weekdayNames=['日','月','火','水','木','金','土'];
- let html=view==='day'?'':Array.from({length:7},(_,i)=>`<div class="weekday">${weekdayNames[(weekStart+i)%7]}</div>`).join('');
- if(view==='month'){for(let i=0;i<first;i++)html+='<div></div>';}
- for(let i=0;i<count;i++){
-  let d=view==='month'?new Date(y,m,i+1):new Date(start);
-  if(view!=='month')d.setDate(start.getDate()+i);
-  let ds=dateKey(d),items=data.events.filter(e=>e.date===ds);
-  html+=`<button class="day ${d.getMonth()!==m&&view==='month'?'out':''} ${ds===today()?'today':''} ${ds===selected?'selected':''}" data-date="${ds}"><span class="daynum">${d.getDate()}</span>${items.slice(0,3).map(e=>`<span class="event-dot ${e.type}">${escapeHTML(e.title)}</span>`).join('')}${items.length>3?`<span class="small muted">+${items.length-3}</span>`:''}</button>`;
- }
- if(view==='month'){let trailing=(7-((first+count)%7))%7;for(let i=0;i<trailing;i++)html+='<div></div>';}
- $('calendarGrid').style.gridTemplateColumns=view==='day'?'1fr':'repeat(7,minmax(0,1fr))';
- $('calendarGrid').innerHTML=html;
- $('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=b.dataset.date;renderCalendar();});
+ let y=cursor.getFullYear(),m=cursor.getMonth();$('monthLabel').textContent=`${y}年 ${m+1}月`;$('calendarSub').textContent=view==='month'?'月ごとの予定':view==='week'?'週ごとの予定':'1日の予定';
+ let monthFirst=new Date(y,m,1,12),selectedDay=dateObj(selected);
+ let start=view==='month'?monthFirst:view==='week'?new Date(selectedDay.getFullYear(),selectedDay.getMonth(),selectedDay.getDate()-selectedDay.getDay(),12):selectedDay;
+ let first=view==='month'?monthFirst.getDay():0;
+ let count=view==='month'?new Date(y,m+1,0,12).getDate()+first:view==='week'?7:1;
+ let html=view==='day'?'':`<div class="weekday">日</div><div class="weekday">月</div><div class="weekday">火</div><div class="weekday">水</div><div class="weekday">木</div><div class="weekday">金</div><div class="weekday">土</div>`;
+ for(let i=0;i<count;i++){let d=view==='month'?new Date(y,m,i-first+1,12):new Date(start.getFullYear(),start.getMonth(),start.getDate()+i,12);let ds=dateKey(d),items=data.events.filter(e=>e.date===ds);html+=`<button class="day ${d.getMonth()!==m&&view==='month'?'out':''} ${ds===today()?'today':''} ${ds===selected?'selected':''}" data-date="${ds}"><span class="daynum">${d.getDate()}</span>${items.slice(0,3).map(e=>`<span class="event-dot ${e.type}">${escapeHTML(e.title)}</span>`).join('')}${items.length>3?`<span class="small muted">+${items.length-3}</span>`:''}</button>`;}
+ $('calendarGrid').style.gridTemplateColumns=view==='day'?'1fr':'repeat(7,minmax(0,1fr))';$('calendarGrid').innerHTML=html;
+ $('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=b.dataset.date;if(view==='day'){}renderCalendar();});
  $('selectedDateLabel').textContent=fmt(selected)+' の予定';
  let evs=data.events.filter(e=>e.date===selected).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  selectedEventIds=new Set([...selectedEventIds].filter(id=>data.events.some(e=>e.id===id)));
  $('selectedEvents').innerHTML=evs.length?evs.map(e=>`<div class="event-item"><label style="display:flex;align-items:flex-start;gap:8px;margin:0;flex:1"><input type="checkbox" data-bulk-event="${e.id}" ${selectedEventIds.has(e.id)?'checked':''} style="width:18px;margin-top:3px"><span><div class="event-name">${e.done?'✓ ':''}${escapeHTML(e.title)}</div><div class="event-meta">${e.time||'時刻未設定'} · ${e.duration?e.duration+'分':'時間未設定'} · ${e.type==='study'?'勉強':e.type==='task'?'タスク':'予定'}</div></span></label><div class="actions">${e.round?`<button class="primary small" data-complete-plan="${e.id}">✓ 完了</button><button class="ghost small" data-missed-plan="${e.id}">できなかった</button>`:''}<button class="ghost" data-edit-event="${e.id}">編集</button></div></div>`).join(''):'<div class="empty">この日の予定はまだないよ</div>';
  $('selectedEvents').querySelectorAll('[data-bulk-event]').forEach(c=>c.onchange=()=>{c.checked?selectedEventIds.add(c.dataset.bulkEvent):selectedEventIds.delete(c.dataset.bulkEvent);updateBulkDeleteButton();});
  $('selectedEvents').querySelectorAll('[data-edit-event]').forEach(b=>b.onclick=()=>openEvent(selected,data.events.find(x=>x.id===b.dataset.editEvent)));
- $('selectedEvents').querySelectorAll('[data-complete-plan]').forEach(b=>b.onclick=()=>completePlanEvent(b.dataset.completePlan));
- $('selectedEvents').querySelectorAll('[data-missed-plan]').forEach(b=>b.onclick=()=>redistributeMissedPlanEvent(b.dataset.missedPlan));
+  $('selectedEvents').querySelectorAll('[data-complete-plan]').forEach(b=>b.onclick=()=>completePlanEvent(b.dataset.completePlan));
+  $('selectedEvents').querySelectorAll('[data-missed-plan]').forEach(b=>b.onclick=()=>redistributeMissedPlanEvent(b.dataset.missedPlan));
  updateBulkDeleteButton();
- let minutes=data.studies.filter(s=>s.date===today()).reduce((a,s)=>a+s.minutes,0),done=data.tasks.filter(t=>t.done).length;
- $('summaryStats').innerHTML=`<div class="stat"><span class="small muted">今日の勉強</span><strong>${minutes}分</strong></div><div class="stat"><span class="small muted">予定</span><strong>${data.events.filter(e=>e.date===today()).length}件</strong></div><div class="stat"><span class="small muted">完了タスク</span><strong>${done}件</strong></div>`;
+ let minutes=data.studies.filter(s=>s.date===today()).reduce((a,s)=>a+s.minutes,0),done=data.tasks.filter(t=>t.done).length;$('summaryStats').innerHTML=`<div class="stat"><span class="small muted">今日の勉強</span><strong>${minutes}分</strong></div><div class="stat"><span class="small muted">予定</span><strong>${data.events.filter(e=>e.date===today()).length}件</strong></div><div class="stat"><span class="small muted">完了タスク</span><strong>${done}件</strong></div>`;
 }
 function updateBulkDeleteButton(){let n=selectedEventIds.size,b=$('bulkDeleteEvents');b.textContent=`選択した予定を一括削除（${n}件）`;b.disabled=n===0;}
 $('selectAllDayEvents').onclick=()=>{data.events.filter(e=>e.date===selected).forEach(e=>selectedEventIds.add(e.id));renderCalendar();};
@@ -257,8 +242,8 @@ $('timerStart').onclick=beginTimer;$('timerPause').onclick=pauseTimer;$('timerRe
 
 function renderGoals(){$('goalList').innerHTML=data.goals.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(g=>`<div class="listitem"><div class="row between"><div><span class="pill">${escapeHTML(g.type)}</span> <b>${escapeHTML(g.title)}</b><div class="small muted">${g.date?fmt(g.date):''} ${escapeHTML(g.score||'')}</div>${g.note?`<div class="small muted">${escapeHTML(g.note)}</div>`:''}</div><button class="danger small" data-delgoal="${g.id}">削除</button></div></div>`).join('')||'<div class="empty">目標や模試の記録はまだないよ</div>'; $('goalList').querySelectorAll('[data-delgoal]').forEach(b=>b.onclick=()=>{data.goals=data.goals.filter(g=>g.id!==b.dataset.delgoal);refresh();});}
 $('addGoalBtn').onclick=()=>{$('goalForm').reset();$('goalDate').value=today();$('goalDialog').showModal();};$('goalForm').onsubmit=e=>{e.preventDefault();data.goals.push({id:uid(),title:$('goalTitle').value,type:$('goalType').value,date:$('goalDate').value,score:$('goalScore').value,note:$('goalNote').value});$('goalDialog').close();refresh();};
-function weekdayHTML(id,days){let off=normalizedDaysOff(days);$(id).innerHTML=['日','月','火','水','木','金','土'].map((n,i)=>`<label><input type="checkbox" value="${i}" ${off.includes(i)?'checked':''}>${n}</label>`).join('');}
-function checkedDays(id){return normalizedDaysOff([...$(id).querySelectorAll('input:checked')].map(x=>x.value));}
+function weekdayHTML(id,days){$(id).innerHTML=['日','月','火','水','木','金','土'].map((n,i)=>`<label><input type="checkbox" value="${i}" ${days.includes(i)?'checked':''}>${n}</label>`).join('');}
+function checkedDays(id){return [...$(id).querySelectorAll('input:checked')].map(x=>Number(x.value));}
 function renderPlanner(){weekdayHTML('weekdayPicks',data.settings.daysOff||[0]);weekdayHTML('settingsWeekdays',data.settings.daysOff||[0]);$('plansList').innerHTML=data.plans.length?data.plans.slice().reverse().map(p=>`<div class="listitem"><b>${escapeHTML(p.name)}</b><div class="small muted">${escapeHTML(p.subject)} · ${p.startPage}〜${p.endPage}ページ · ${p.start}〜${p.end} · ${p.count}日分 · ${p.rounds||1}周</div><div class="actions" style="margin-top:7px"><button class="ghost small" data-replan="${p.id}">未完了分を再配分</button><button class="danger small" data-delete-plan="${p.id}">学習計画を削除</button></div></div>`).join(''):'まだ学習計画はありません。';$('plansList').querySelectorAll('[data-replan]').forEach(b=>b.onclick=()=>replan(b.dataset.replan));$('plansList').querySelectorAll('[data-delete-plan]').forEach(b=>b.onclick=()=>{let p=data.plans.find(x=>x.id===b.dataset.deletePlan);if(!p)return;let ids=p.eventIds||[];if(!confirm(`「${p.name}」の学習計画と、そこから作成したカレンダー予定${ids.length}件を削除します。よろしいですか？`))return;data.events=data.events.filter(e=>!ids.includes(e.id));data.plans=data.plans.filter(x=>x.id!==p.id);ids.forEach(id=>selectedEventIds.delete(id));refresh();toast('学習計画と関連する予定を削除したよ');});}
 function distributePages(dates,sp,ep,name,subject,round,cap){
  let total=ep-sp+1,base=Math.floor(total/dates.length),rem=total%dates.length,cur=sp,out=[];
@@ -267,7 +252,7 @@ function distributePages(dates,sp,ep,name,subject,round,cap){
 }
 function buildPlan(e){
  e.preventDefault();
- let name=$('bookName').value.trim(),subject=$('bookSubject').value,start=$('planStart').value,end=$('planEnd').value,sp=Number($('pageStart').value),ep=Number($('pageEnd').value),cap=Number($('dailyCap').value)||Infinity,rounds=Number($('roundCount').value)||1,mode=$('roundMode').value,daysOff=normalizedDaysOff(checkedDays('weekdayPicks')),extra=$('extraDaysOff').value.split(',').map(x=>x.trim()).filter(Boolean);
+ let name=$('bookName').value.trim(),subject=$('bookSubject').value,start=$('planStart').value,end=$('planEnd').value,sp=Number($('pageStart').value),ep=Number($('pageEnd').value),cap=Number($('dailyCap').value)||Infinity,rounds=Number($('roundCount').value)||1,mode=$('roundMode').value,daysOff=checkedDays('weekdayPicks'),extra=$('extraDaysOff').value.split(',').map(x=>x.trim()).filter(Boolean);
  if(!name||!start||!end||!sp||ep<sp||end<start){toast('入力内容を確認してね');return;}
  let dates=[];for(let d=dateObj(start);d<=dateObj(end);d.setDate(d.getDate()+1)){let ds=dateKey(d);if(!daysOff.includes(d.getDay())&&!extra.includes(ds))dates.push(ds);}
  if(dates.length<rounds){toast('周回数に対して勉強できる日が少なすぎるよ');return;}
@@ -293,20 +278,19 @@ $('registerPlan').onclick=()=>{
 function replan(id){
  let p=data.plans.find(x=>x.id===id);if(!p)return;let evs=data.events.filter(e=>p.eventIds.includes(e.id)),remaining=evs.filter(e=>!e.done&&e.date>=today());if(!remaining.length){toast('再配分する未完了予定がありません');return;}
  let start=prompt('再配分の開始日（YYYY-MM-DD）',today());if(!start)return;let end=prompt('新しい期限（YYYY-MM-DD）',p.end);if(!end)return;
- let off=normalizedDaysOff(),dates=[];for(let d=dateObj(start);d<=dateObj(end);d.setDate(d.getDate()+1))if(!off.includes(d.getDay()))dates.push(dateKey(d));
+ let off=data.settings.daysOff||[0],dates=[];for(let d=dateObj(start);d<=dateObj(end);d.setDate(d.getDate()+1))if(!off.includes(d.getDay()))dates.push(dateKey(d));
  let groups={};remaining.forEach(e=>{let m=e.title.match(/(\d+)〜(\d+)ページ/);if(m){let r=e.round||Number((e.note||'').match(/(\d+)周目/)?.[1])||1;(groups[r]??=[]);for(let n=Number(m[1]);n<=Number(m[2]);n++)groups[r].push(n);}});
  let rounds=Object.keys(groups).map(Number).sort((a,b)=>a-b);if(!dates.length||!rounds.length||dates.length<rounds.length){toast('再配分できる日付が足りません。期限を延ばしてね');return;}
  remaining.forEach(e=>data.events=data.events.filter(x=>x.id!==e.id));let newIds=[],cursor=0;
  for(let ri=0;ri<rounds.length;ri++){let r=rounds[ri],pages=groups[r],leftRounds=rounds.length-ri,slots=Math.max(1,Math.floor((dates.length-cursor)/leftRounds)),chunk=dates.slice(cursor,cursor+slots);cursor+=slots;let base=Math.floor(pages.length/chunk.length),rem=pages.length%chunk.length,idx=0;chunk.forEach((date,i)=>{if(idx>=pages.length)return;let n=base+(i<rem?1:0),from=pages[idx],to=pages[Math.min(idx+n,pages.length)-1];idx+=n;let ev={id:uid(),planId:p.id,title:`${p.name} ${from}〜${to}ページ`,date,type:'study',done:false,round:r,pageStart:from,pageEnd:to,note:`${p.subject}・${r}周目・再配分`};data.events.push(ev);newIds.push(ev.id);});}
  p.eventIds=evs.filter(e=>e.done||e.date<today()).map(e=>e.id).concat(newIds);p.end=end;refresh();toast('未完了分を周回順に再配分したよ');
 }
-$('saveSettings').onclick=()=>{data.settings.daysOff=normalizedDaysOff(checkedDays('settingsWeekdays'));data.settings.weekStartDay=Number($('weekStartSelect').value)===0?0:1;refresh();toast('設定を保存したよ');};
-$('weekStartSelect').onchange=()=>{data.settings.weekStartDay=Number($('weekStartSelect').value)===0?0:1;refresh();};
+$('saveSettings').onclick=()=>{data.settings.daysOff=checkedDays('settingsWeekdays');refresh();toast('休みの曜日を保存したよ');};
 $('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='study-calendar-backup.json';a.click();URL.revokeObjectURL(a.href);};
-$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.events||!x.tasks)throw Error();data={...blank(),...x};data.settings={...blank().settings,...(x.settings||{})};data.settings.daysOff=normalizedDaysOff(data.settings.daysOff);refresh();toast('バックアップを読み込んだよ');}catch{toast('ファイルを読み込めませんでした');}};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.events||!x.tasks)throw Error();data={...blank(),...x};refresh();toast('バックアップを読み込んだよ');}catch{toast('ファイルを読み込めませんでした');}};
 
 function renderDashboard(){
- let now=new Date(),month=now.toLocaleDateString('sv-SE').slice(0,7),thisMonth=data.studies.filter(x=>(x.date||'').startsWith(month)).reduce((a,x)=>a+(Number(x.minutes)||0),0),all=data.studies.reduce((a,x)=>a+(Number(x.minutes)||0),0),completed=data.plans.reduce((n,p)=>n+(p.completedItems||[]).length+data.events.filter(e=>(p.eventIds||[]).includes(e.id)&&e.done).length,0),totalPlan=data.plans.reduce((n,p)=>n+(p.totalItems||p.count||((p.eventIds||[]).length+(p.completedItems||[]).length)),0);
+ let now=new Date(),month=dateKey(now).slice(0,7),thisMonth=data.studies.filter(x=>(x.date||'').startsWith(month)).reduce((a,x)=>a+(Number(x.minutes)||0),0),all=data.studies.reduce((a,x)=>a+(Number(x.minutes)||0),0),completed=data.plans.reduce((n,p)=>n+(p.completedItems||[]).length+data.events.filter(e=>(p.eventIds||[]).includes(e.id)&&e.done).length,0),totalPlan=data.plans.reduce((n,p)=>n+(p.totalItems||p.count||((p.eventIds||[]).length+(p.completedItems||[]).length)),0);
  $('dashboardStats').innerHTML=`<div class="stat"><span class="small muted">今月の勉強時間</span><strong>${Math.floor(thisMonth/60)}時間${thisMonth%60}分</strong></div><div class="stat"><span class="small muted">累計勉強時間</span><strong>${Math.floor(all/60)}時間${all%60}分</strong></div><div class="stat"><span class="small muted">学習予定の達成</span><strong>${totalPlan?Math.round(completed/totalPlan*100):0}%</strong></div>`;
  let totals={};data.studies.forEach(x=>totals[x.subject]=(totals[x.subject]||0)+x.minutes);$('dashboardSubjects').innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(k)}</b><span>${Math.floor(v/60)}時間${v%60}分</span></div><div class="progress"><span style="width:${all?v/all*100:0}%"></span></div></div>`).join('')||'<div class="empty">勉強記録を追加すると、ここに表示されるよ</div>';
  let materials={};data.studies.forEach(x=>{let k=x.material||'教材未設定';materials[k]=(materials[k]||0)+(Number(x.minutes)||0);});$('dashboardMaterials').innerHTML=Object.entries(materials).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(k)}</b><span>${Math.floor(v/60)}時間${v%60}分</span></div></div>`).join('')||'<div class="empty">教材名を入力して勉強を記録すると表示されるよ</div>';
@@ -319,7 +303,7 @@ function renderAll(){syncTaskEvents();renderDashboard();renderCalendar();renderT
 $('loginBtn').onclick=async()=>{try{await signInWithPopup(auth,provider);}catch(e){console.error(e);toast('ログインに失敗しました：'+e.code);}};
 $('logoutBtn').onclick=()=>signOut(auth);
 
-onAuthStateChanged(auth,async user=>{currentUser=user;$('loginBtn').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);if(unsubscribe){unsubscribe();unsubscribe=null;}if(user){setSync('Googleアカウントに接続中…');const ref=doc(db,'users',user.uid,'appData','main');try{let snap=await getDoc(ref);if(snap.exists()&&snap.data().payload){data={...blank(),...snap.data().payload};data.settings={...blank().settings,...(snap.data().payload.settings||{})};data.settings.daysOff=normalizedDaysOff(data.settings.daysOff);persistLocal();}else{await setDoc(ref,{payload:data,updatedAt:Date.now()});}unsubscribe=onSnapshot(ref,s=>{if(s.exists()&&s.data().payload){data={...blank(),...s.data().payload};data.settings={...blank().settings,...(s.data().payload.settings||{})};data.settings.daysOff=normalizedDaysOff(data.settings.daysOff);persistLocal();renderAll();setSync('✓ Googleアカウントに同期済み');}},err=>{console.error(err);setSync('同期エラー：ルールを確認');});setSync('✓ Googleアカウントに同期済み');}catch(e){console.error(e);setSync('同期できません：Firestore設定を確認');toast('クラウド同期に失敗しました');}}else setSync('この端末に保存中');renderAll();});
+onAuthStateChanged(auth,async user=>{currentUser=user;$('loginBtn').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);if(unsubscribe){unsubscribe();unsubscribe=null;}if(user){setSync('Googleアカウントに接続中…');const ref=doc(db,'users',user.uid,'appData','main');try{let snap=await getDoc(ref);if(snap.exists()&&snap.data().payload){data={...blank(),...snap.data().payload};persistLocal();}else{await setDoc(ref,{payload:data,updatedAt:Date.now()});}unsubscribe=onSnapshot(ref,s=>{if(s.exists()&&s.data().payload){data={...blank(),...s.data().payload};persistLocal();renderAll();setSync('✓ Googleアカウントに同期済み');}},err=>{console.error(err);setSync('同期エラー：ルールを確認');});setSync('✓ Googleアカウントに同期済み');}catch(e){console.error(e);setSync('同期できません：Firestore設定を確認');toast('クラウド同期に失敗しました');}}else setSync('この端末に保存中');renderAll();});
 $('planStart').value=today();let future=new Date();future.setDate(future.getDate()+14);$('planEnd').value=dateKey(future);$('studyDate').value=today();renderAll();
 </script>
 </body></html>
