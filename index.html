@@ -153,7 +153,16 @@ $('deleteEventBtn').onclick=()=>{let id=$('eventId').value;data.events=data.even
 $('prevMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);renderCalendar();};$('nextMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);renderCalendar();};$('todayBtn').onclick=()=>{cursor=new Date();selected=today();renderCalendar();};
 document.querySelectorAll('.viewbtn').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('.viewbtn').forEach(x=>x.classList.toggle('active',x===b));renderCalendar();});
 function findPlanForEvent(ev){return data.plans.find(p=>(p.eventIds||[]).includes(ev.id))||data.plans.find(p=>p.id===ev.planId);}
-function pageRangeFromEvent(ev){let a=Number(ev.pageStart),b=Number(ev.pageEnd);if(a&&b&&b>=a)return [a,b];let m=(ev.title||'').match(/(\\d+)〜(\\d+)ページ/);return m?[Number(m[1]),Number(m[2])]:null;}
+function pageRangeFromEvent(ev){
+ let a=Number(ev.pageStart??ev.startPage),b=Number(ev.pageEnd??ev.endPage);
+ if(Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>=a)return [a,b];
+ // 旧バージョンの予定名も読み取れるよう、波ダッシュ・ハイフン等の表記ゆれに対応
+ let source=String(ev.title||'')+' '+String(ev.note||'');
+ let m=source.match(/(\d+)\s*(?:〜|～|~|－|-|–|—|から)\s*(\d+)\s*(?:ページ|頁|p)?/i);
+ if(!m)return null;
+ a=Number(m[1]);b=Number(m[2]);
+ return Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>=a?[a,b]:null;
+}
 function completePlanEvent(id){
  let ev=data.events.find(x=>x.id===id);if(!ev)return;
  let plan=findPlanForEvent(ev);if(!plan){toast('この学習予定の計画情報が見つかりません');return;}
