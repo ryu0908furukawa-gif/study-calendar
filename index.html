@@ -152,6 +152,36 @@ $('eventForm').onsubmit=e=>{e.preventDefault();let id=$('eventId').value,ev={id:
 $('deleteEventBtn').onclick=()=>{let id=$('eventId').value;data.events=data.events.filter(x=>x.id!==id);$('eventDialog').close();refresh();toast('予定を削除したよ');};
 $('prevMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);renderCalendar();};$('nextMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);renderCalendar();};$('todayBtn').onclick=()=>{cursor=new Date();selected=today();renderCalendar();};
 document.querySelectorAll('.viewbtn').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('.viewbtn').forEach(x=>x.classList.toggle('active',x===b));renderCalendar();});
+function findPlanForEvent(ev){return data.plans.find(p=>(p.eventIds||[]).includes(ev.id))||data.plans.find(p=>p.id===ev.planId);}
+function pageRangeFromEvent(ev){let a=Number(ev.pageStart),b=Number(ev.pageEnd);if(a&&b&&b>=a)return [a,b];let m=(ev.title||'').match(/(\\d+)〜(\\d+)ページ/);return m?[Number(m[1]),Number(m[2])]:null;}
+function completePlanEvent(id){
+ let ev=data.events.find(x=>x.id===id);if(!ev)return;
+ let plan=findPlanForEvent(ev);if(!plan){toast('この学習予定の計画情報が見つかりません');return;}
+ if(!confirm(`「${ev.title}」を完了にする？カレンダーからは削除され、達成記録に残るよ。`))return;
+ let range=pageRangeFromEvent(ev);plan.completedItems=plan.completedItems||[];
+ plan.completedItems.push({id:uid(),date:ev.date,title:ev.title,round:ev.round||1,pageStart:range?.[0]||null,pageEnd:range?.[1]||null});
+ data.events=data.events.filter(x=>x.id!==id);plan.eventIds=(plan.eventIds||[]).filter(x=>x!==id);
+ refresh();toast('完了！カレンダーから予定を消して、達成記録に保存したよ');
+}
+function redistributeMissedPlanEvent(id){
+ let ev=data.events.find(x=>x.id===id);if(!ev)return;
+ let plan=findPlanForEvent(ev),range=pageRangeFromEvent(ev);
+ if(!plan||!range){toast('ページ範囲を読み取れないため、再配分できません');return;}
+ let [from,to]=range,day=dateObj(ev.date),weekEnd=new Date(day);weekEnd.setDate(day.getDate()+(6-day.getDay()));
+ let off=data.settings.daysOff||[0],dates=[];
+ for(let d=new Date(day);d<=weekEnd;d.setDate(d.getDate()+1)){
+  let ds=d.toLocaleDateString('sv-SE');if(ds>ev.date&&!off.includes(d.getDay()))dates.push(ds);
+ }
+ if(!dates.length){toast('今週の残りに学習できる日がありません。予定はそのまま残しています');return;}
+ let pages=Array.from({length:to-from+1},(_,i)=>from+i),chunks=Math.min(dates.length,pages.length),base=Math.floor(pages.length/chunks),rem=pages.length%chunks,idx=0,newIds=[];
+ for(let i=0;i<chunks;i++){
+  let n=base+(i<rem?1:0),a=pages[idx],b=pages[idx+n-1];idx+=n;
+  let newEv={id:uid(),planId:plan.id,title:`${plan.name} ${a}〜${b}ページ（再配分）`,date:dates[i],type:'study',time:'',duration:0,done:false,round:ev.round||1,pageStart:a,pageEnd:b,note:`${plan.subject}・${ev.round||1}周目・未完了分を再配分`};
+  data.events.push(newEv);newIds.push(newEv.id);
+ }
+ data.events=data.events.filter(x=>x.id!==id);plan.eventIds=(plan.eventIds||[]).filter(x=>x!==id).concat(newIds);plan.totalItems=Math.max((plan.totalItems||plan.count||0)+chunks-1,plan.completedItems?.length||0);
+ refresh();toast(`未完了の${from}〜${to}ページを今週の残り${chunks}日間に再配分したよ`);
+}
 function renderCalendar(){
  let y=cursor.getFullYear(),m=cursor.getMonth();$('monthLabel').textContent=`${y}年 ${m+1}月`;$('calendarSub').textContent=view==='month'?'月ごとの予定':view==='week'?'週ごとの予定':'1日の予定';
  let start=view==='month'?new Date(y,m,1):view==='week'?new Date(dateObj(selected).setDate(dateObj(selected).getDate()-dateObj(selected).getDay())):dateObj(selected);
@@ -165,9 +195,11 @@ function renderCalendar(){
  $('selectedDateLabel').textContent=fmt(selected)+' の予定';
  let evs=data.events.filter(e=>e.date===selected).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  selectedEventIds=new Set([...selectedEventIds].filter(id=>data.events.some(e=>e.id===id)));
- $('selectedEvents').innerHTML=evs.length?evs.map(e=>`<div class="event-item"><label style="display:flex;align-items:flex-start;gap:8px;margin:0;flex:1"><input type="checkbox" data-bulk-event="${e.id}" ${selectedEventIds.has(e.id)?'checked':''} style="width:18px;margin-top:3px"><span><div class="event-name">${e.done?'✓ ':''}${escapeHTML(e.title)}</div><div class="event-meta">${e.time||'時刻未設定'} · ${e.duration?e.duration+'分':'時間未設定'} · ${e.type==='study'?'勉強':e.type==='task'?'タスク':'予定'}</div></span></label><div class="actions">${e.round?`<button class="ghost small" data-done-event="${e.id}">${e.done?'未完了に戻す':'完了'}</button>`:''}<button class="ghost" data-edit-event="${e.id}">編集</button></div></div>`).join(''):'<div class="empty">この日の予定はまだないよ</div>';
+ $('selectedEvents').innerHTML=evs.length?evs.map(e=>`<div class="event-item"><label style="display:flex;align-items:flex-start;gap:8px;margin:0;flex:1"><input type="checkbox" data-bulk-event="${e.id}" ${selectedEventIds.has(e.id)?'checked':''} style="width:18px;margin-top:3px"><span><div class="event-name">${e.done?'✓ ':''}${escapeHTML(e.title)}</div><div class="event-meta">${e.time||'時刻未設定'} · ${e.duration?e.duration+'分':'時間未設定'} · ${e.type==='study'?'勉強':e.type==='task'?'タスク':'予定'}</div></span></label><div class="actions">${e.round?`<button class="primary small" data-complete-plan="${e.id}">✓ 完了</button><button class="ghost small" data-missed-plan="${e.id}">できなかった</button>`:''}<button class="ghost" data-edit-event="${e.id}">編集</button></div></div>`).join(''):'<div class="empty">この日の予定はまだないよ</div>';
  $('selectedEvents').querySelectorAll('[data-bulk-event]').forEach(c=>c.onchange=()=>{c.checked?selectedEventIds.add(c.dataset.bulkEvent):selectedEventIds.delete(c.dataset.bulkEvent);updateBulkDeleteButton();});
- $('selectedEvents').querySelectorAll('[data-edit-event]').forEach(b=>b.onclick=()=>openEvent(selected,data.events.find(x=>x.id===b.dataset.editEvent)));$('selectedEvents').querySelectorAll('[data-done-event]').forEach(b=>b.onclick=()=>{let ev=data.events.find(x=>x.id===b.dataset.doneEvent);if(ev){ev.done=!ev.done;refresh();}});
+ $('selectedEvents').querySelectorAll('[data-edit-event]').forEach(b=>b.onclick=()=>openEvent(selected,data.events.find(x=>x.id===b.dataset.editEvent)));
+  $('selectedEvents').querySelectorAll('[data-complete-plan]').forEach(b=>b.onclick=()=>completePlanEvent(b.dataset.completePlan));
+  $('selectedEvents').querySelectorAll('[data-missed-plan]').forEach(b=>b.onclick=()=>redistributeMissedPlanEvent(b.dataset.missedPlan));
  updateBulkDeleteButton();
  let minutes=data.studies.filter(s=>s.date===today()).reduce((a,s)=>a+s.minutes,0),done=data.tasks.filter(t=>t.done).length;$('summaryStats').innerHTML=`<div class="stat"><span class="small muted">今日の勉強</span><strong>${minutes}分</strong></div><div class="stat"><span class="small muted">予定</span><strong>${data.events.filter(e=>e.date===today()).length}件</strong></div><div class="stat"><span class="small muted">完了タスク</span><strong>${done}件</strong></div>`;
 }
@@ -228,8 +260,8 @@ $('plannerForm').onsubmit=buildPlan;$('cancelPlan').onclick=()=>$('planPreview')
 $('registerPlan').onclick=()=>{
  if(!pendingPlan.length){toast('登録する予定がありません');return;}
  let planId=uid(),first=pendingPlan[0],last=pendingPlan[pendingPlan.length-1],eventIds=[];
- pendingPlan.forEach(p=>{let ev={id:uid(),title:`${p.name} ${p.from}〜${p.to}ページ`,date:p.date,type:'study',time:'',duration:0,done:false,round:p.round,note:`${p.subject}・${p.round}周目・自動学習計画`};data.events.push(ev);eventIds.push(ev.id);});
- data.plans.push({id:planId,name:first.name,subject:first.subject,start:first.date,end:last.date,startPage:Number($('pageStart').value),endPage:Number($('pageEnd').value),count:pendingPlan.length,rounds:Number($('roundCount').value)||1,mode:$('roundMode').value,eventIds});
+ pendingPlan.forEach(p=>{let ev={id:uid(),planId,title:`${p.name} ${p.from}〜${p.to}ページ`,date:p.date,type:'study',time:'',duration:0,done:false,round:p.round,pageStart:p.from,pageEnd:p.to,note:`${p.subject}・${p.round}周目・自動学習計画`};data.events.push(ev);eventIds.push(ev.id);});
+ data.plans.push({id:planId,name:first.name,subject:first.subject,start:first.date,end:last.date,startPage:Number($('pageStart').value),endPage:Number($('pageEnd').value),count:pendingPlan.length,totalItems:pendingPlan.length,completedItems:[],rounds:Number($('roundCount').value)||1,mode:$('roundMode').value,eventIds});
  pendingPlan=[];$('planPreview').classList.add('hide');refresh();toast('学習予定をカレンダーに登録したよ！');showPage('calendar');
 };
 function replan(id){
@@ -239,7 +271,7 @@ function replan(id){
  let groups={};remaining.forEach(e=>{let m=e.title.match(/(\d+)〜(\d+)ページ/);if(m){let r=e.round||Number((e.note||'').match(/(\d+)周目/)?.[1])||1;(groups[r]??=[]);for(let n=Number(m[1]);n<=Number(m[2]);n++)groups[r].push(n);}});
  let rounds=Object.keys(groups).map(Number).sort((a,b)=>a-b);if(!dates.length||!rounds.length||dates.length<rounds.length){toast('再配分できる日付が足りません。期限を延ばしてね');return;}
  remaining.forEach(e=>data.events=data.events.filter(x=>x.id!==e.id));let newIds=[],cursor=0;
- for(let ri=0;ri<rounds.length;ri++){let r=rounds[ri],pages=groups[r],leftRounds=rounds.length-ri,slots=Math.max(1,Math.floor((dates.length-cursor)/leftRounds)),chunk=dates.slice(cursor,cursor+slots);cursor+=slots;let base=Math.floor(pages.length/chunk.length),rem=pages.length%chunk.length,idx=0;chunk.forEach((date,i)=>{if(idx>=pages.length)return;let n=base+(i<rem?1:0),from=pages[idx],to=pages[Math.min(idx+n,pages.length)-1];idx+=n;let ev={id:uid(),title:`${p.name} ${from}〜${to}ページ`,date,type:'study',done:false,round:r,note:`${p.subject}・${r}周目・再配分`};data.events.push(ev);newIds.push(ev.id);});}
+ for(let ri=0;ri<rounds.length;ri++){let r=rounds[ri],pages=groups[r],leftRounds=rounds.length-ri,slots=Math.max(1,Math.floor((dates.length-cursor)/leftRounds)),chunk=dates.slice(cursor,cursor+slots);cursor+=slots;let base=Math.floor(pages.length/chunk.length),rem=pages.length%chunk.length,idx=0;chunk.forEach((date,i)=>{if(idx>=pages.length)return;let n=base+(i<rem?1:0),from=pages[idx],to=pages[Math.min(idx+n,pages.length)-1];idx+=n;let ev={id:uid(),planId:p.id,title:`${p.name} ${from}〜${to}ページ`,date,type:'study',done:false,round:r,pageStart:from,pageEnd:to,note:`${p.subject}・${r}周目・再配分`};data.events.push(ev);newIds.push(ev.id);});}
  p.eventIds=evs.filter(e=>e.done||e.date<today()).map(e=>e.id).concat(newIds);p.end=end;refresh();toast('未完了分を周回順に再配分したよ');
 }
 $('saveSettings').onclick=()=>{data.settings.daysOff=checkedDays('settingsWeekdays');refresh();toast('休みの曜日を保存したよ');};
@@ -247,11 +279,11 @@ $('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{typ
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.events||!x.tasks)throw Error();data={...blank(),...x};refresh();toast('バックアップを読み込んだよ');}catch{toast('ファイルを読み込めませんでした');}};
 
 function renderDashboard(){
- let now=new Date(),month=now.toLocaleDateString('sv-SE').slice(0,7),thisMonth=data.studies.filter(x=>(x.date||'').startsWith(month)).reduce((a,x)=>a+(Number(x.minutes)||0),0),all=data.studies.reduce((a,x)=>a+(Number(x.minutes)||0),0),completed=data.events.filter(e=>e.round&&e.done).length,totalPlan=data.events.filter(e=>e.round).length;
+ let now=new Date(),month=now.toLocaleDateString('sv-SE').slice(0,7),thisMonth=data.studies.filter(x=>(x.date||'').startsWith(month)).reduce((a,x)=>a+(Number(x.minutes)||0),0),all=data.studies.reduce((a,x)=>a+(Number(x.minutes)||0),0),completed=data.plans.reduce((n,p)=>n+(p.completedItems||[]).length+data.events.filter(e=>(p.eventIds||[]).includes(e.id)&&e.done).length,0),totalPlan=data.plans.reduce((n,p)=>n+(p.totalItems||p.count||((p.eventIds||[]).length+(p.completedItems||[]).length)),0);
  $('dashboardStats').innerHTML=`<div class="stat"><span class="small muted">今月の勉強時間</span><strong>${Math.floor(thisMonth/60)}時間${thisMonth%60}分</strong></div><div class="stat"><span class="small muted">累計勉強時間</span><strong>${Math.floor(all/60)}時間${all%60}分</strong></div><div class="stat"><span class="small muted">学習予定の達成</span><strong>${totalPlan?Math.round(completed/totalPlan*100):0}%</strong></div>`;
  let totals={};data.studies.forEach(x=>totals[x.subject]=(totals[x.subject]||0)+x.minutes);$('dashboardSubjects').innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(k)}</b><span>${Math.floor(v/60)}時間${v%60}分</span></div><div class="progress"><span style="width:${all?v/all*100:0}%"></span></div></div>`).join('')||'<div class="empty">勉強記録を追加すると、ここに表示されるよ</div>';
  let materials={};data.studies.forEach(x=>{let k=x.material||'教材未設定';materials[k]=(materials[k]||0)+(Number(x.minutes)||0);});$('dashboardMaterials').innerHTML=Object.entries(materials).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(k)}</b><span>${Math.floor(v/60)}時間${v%60}分</span></div></div>`).join('')||'<div class="empty">教材名を入力して勉強を記録すると表示されるよ</div>';
- $('dashboardBooks').innerHTML=data.plans.map(p=>{let evs=data.events.filter(e=>p.eventIds?.includes(e.id)),done=evs.filter(e=>e.done).length,allN=evs.length,rounds=Array.from({length:p.rounds||1},(_,i)=>i+1).map(r=>{let group=evs.filter(e=>(e.round||1)===r),gd=group.filter(e=>e.done).length;return `<div class="small muted">${r}周目：${gd}/${group.length}日完了</div>`}).join('');return `<div class="listitem"><div class="row between"><b>${escapeHTML(p.name)}</b><span class="small">${allN?Math.round(done/allN*100):0}%</span></div><div class="progress"><span style="width:${allN?done/allN*100:0}%"></span></div><div class="small muted">${p.startPage}〜${p.endPage}ページ · ${p.rounds||1}周</div>${rounds}</div>`}).join('')||'<div class="empty">学習計画を作成すると、周回ごとの進捗が表示されるよ</div>';
+ $('dashboardBooks').innerHTML=data.plans.map(p=>{let evs=data.events.filter(e=>p.eventIds?.includes(e.id)),completedItems=p.completedItems||[],done=completedItems.length+evs.filter(e=>e.done).length,allN=p.totalItems||p.count||evs.length+completedItems.length,rounds=Array.from({length:p.rounds||1},(_,i)=>i+1).map(r=>{let group=evs.filter(e=>(e.round||1)===r),gd=group.filter(e=>e.done).length+completedItems.filter(e=>(e.round||1)===r).length,totalR=group.length+completedItems.filter(e=>(e.round||1)===r).length;return `<div class="small muted">${r}周目：${gd}/${totalR}日完了</div>`}).join('');return `<div class="listitem"><div class="row between"><b>${escapeHTML(p.name)}</b><span class="small">${allN?Math.round(done/allN*100):0}%</span></div><div class="progress"><span style="width:${allN?done/allN*100:0}%"></span></div><div class="small muted">${p.startPage}〜${p.endPage}ページ · ${p.rounds||1}周</div>${rounds}</div>`}).join('')||'<div class="empty">学習計画を作成すると、周回ごとの進捗が表示されるよ</div>';
  let mocks=data.goals.filter(g=>g.type==='模試').sort((a,b)=>(b.date||'').localeCompare(a.date||''));$('dashboardMocks').innerHTML=mocks.map(g=>`<div class="listitem"><b>${escapeHTML(g.title)}</b><div class="small muted">${g.date?fmt(g.date):''} · ${escapeHTML(g.score||'得点未入力')}</div>${g.note?`<div class="small muted">${escapeHTML(g.note)}</div>`:''}</div>`).join('')||'<div class="empty">「目標・模試」から模試の結果を記録してね</div>';
 }
 
