@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f6fa">
+<meta name="theme-color" content="#f7f9fc">
 <title>Study Calendar</title>
 <style>
 :root{--bg:#f5f6fa;--card:#fff;--ink:#202431;--muted:#7b8291;--line:#e8eaf0;--blue:#3978f6;--blue2:#eaf1ff;--green:#20966b;--red:#d95757;--shadow:0 8px 28px rgba(31,43,75,.07)}
@@ -19,6 +19,108 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px
 dialog{border:0;border-radius:20px;width:min(560px,calc(100% - 24px));padding:20px;box-shadow:0 20px 70px #1114}dialog::backdrop{background:#17203366}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media(max-width:650px){main{padding:0 10px 90px}.panel{padding:13px;border-radius:17px}.day{min-height:76px;padding:4px}.event-dot{font-size:9px;padding:2px}.formgrid{grid-template-columns:1fr 1fr}.stats strong{font-size:18px}.top{align-items:flex-start}.brand{font-size:18px}}
+
+/* ===== Premium, usability-first visual refresh ===== */
+:root{
+ --bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--muted:#718096;--line:#e5ebf3;
+ --blue:#315fe8;--blue2:#edf2ff;--green:#168765;--red:#d34f61;
+ --shadow:0 10px 30px rgba(27,45,78,.055);--shadow-hover:0 14px 34px rgba(27,45,78,.10);
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(220,231,255,.55),transparent 34%),var(--bg);color:var(--ink);letter-spacing:.005em}
+header{background:rgba(248,250,253,.88);border-bottom:1px solid rgba(222,230,241,.9);box-shadow:0 4px 18px rgba(25,42,70,.035)}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.8px}.brand span{color:var(--blue)}
+.userline{letter-spacing:.01em}
+nav{gap:5px;margin-top:13px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{border-radius:11px;padding:10px 13px;transition:background .18s ease,color .18s ease,transform .18s ease}
+nav button:hover{background:#eef2f8;color:var(--ink)}nav button.active{background:#e9efff;color:#244fd0;box-shadow:inset 0 0 0 1px rgba(49,95,232,.07)}
+main{max-width:1160px;margin:22px auto;padding-bottom:100px}
+.panel{border:1px solid rgba(225,232,242,.95);border-radius:22px;padding:19px;margin-bottom:17px;box-shadow:var(--shadow);transition:box-shadow .2s ease,border-color .2s ease}
+.panel:hover{box-shadow:var(--shadow-hover);border-color:#dbe4f2}
+.title{font-size:21px;font-weight:820;letter-spacing:-.55px}.section-title{font-size:16px;letter-spacing:-.2px}
+button{min-height:40px;border:1px solid transparent;border-radius:12px;padding:9px 14px;background:#f0f3f8;color:#344258;font-weight:700;letter-spacing:.005em;transition:transform .16s ease,background .16s ease,box-shadow .16s ease,border-color .16s ease}
+button:hover:not(:disabled){background:#e8edf5;transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0) scale(.975)}
+button.primary{background:linear-gradient(135deg,#3d6cf0,#3157d8);color:#fff;box-shadow:0 5px 13px rgba(49,95,232,.20)}
+button.primary:hover:not(:disabled){background:linear-gradient(135deg,#315fe8,#244bc9);box-shadow:0 7px 17px rgba(49,95,232,.25)}
+button.ghost{background:transparent;border-color:transparent;color:#64748b}button.ghost:hover:not(:disabled){background:#f0f3f8;color:#263750}
+button.danger{background:#fff1f2;color:#c43f52;border-color:#ffe1e5}button.danger:hover:not(:disabled){background:#ffe5e8}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(49,95,232,.22);outline-offset:2px}
+input,select,textarea{border:1px solid #dfe6f0;border-radius:12px;background:#fbfcfe;padding:12px;color:var(--ink);transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+input:focus,select:focus,textarea:focus{border-color:#8ba8ff;background:#fff;box-shadow:0 0 0 4px rgba(49,95,232,.10)}
+label{color:#596a82;font-weight:720}
+.pill{background:#f0f3f8;color:#64748b}.blue{background:#edf2ff;color:#315fe8}.green{background:#e9f7f1;color:#168765}
+.calendar-head{margin-bottom:17px}.monthlabel{font-size:22px;font-weight:830;letter-spacing:-.5px}
+.calendar-grid{gap:6px}.weekday{font-weight:750;padding:7px 0;color:#8290a5}
+.day{min-height:98px;border:1px solid #e7ecf3;border-radius:14px;padding:8px;background:rgba(255,255,255,.92);transition:border-color .16s ease,background .16s ease,box-shadow .16s ease,transform .16s ease}
+.day:hover{border-color:#b8c9f6;background:#f9fbff;box-shadow:0 4px 12px rgba(40,70,130,.07);transform:translateY(-1px)}
+.day.today{border:1.5px solid #4772ed;background:#f6f8ff}.day.selected{background:#edf2ff;border-color:#8ba7f7;box-shadow:inset 0 0 0 1px rgba(49,95,232,.08)}
+.day.out{background:#f8fafc;color:#b2bdcc}.daynum{font-size:13px;font-weight:800}
+.event-dot{font-size:10px;font-weight:650;line-height:1.4;margin-top:5px;padding:4px 6px;border-radius:6px;background:#edf2ff;color:#3159ca}
+.event-dot.study{background:#eaf7f1;color:#177b5d}.event-dot.task{background:#fff5e7;color:#9a671d}
+.day-detail{margin-top:18px;padding-top:17px;border-color:#e8edf4}
+.event-item{padding:12px 2px;border-bottom-color:#edf0f5}.event-name{font-size:14px}.event-meta{line-height:1.55}
+.stats{gap:10px}.stat{background:linear-gradient(145deg,#f8faff,#f1f5fb);border:1px solid #e9eef6;border-radius:16px;padding:14px}.stat strong{font-size:23px;letter-spacing:-.7px;color:#1c3152}
+.listitem{padding:14px 2px;border-bottom-color:#edf0f5}.progress{height:8px;background:#e9eef5}.progress span{background:linear-gradient(90deg,#5b83f4,#315fe8)}
+.weekday-picks label{background:#f3f6fb;border:1px solid #e8edf4;border-radius:11px}
+.toast{background:#17243a;border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 32px rgba(15,28,49,.22)}
+dialog{border:1px solid #e5ebf3;border-radius:22px;box-shadow:0 24px 80px rgba(16,30,55,.22)}dialog::backdrop{background:rgba(17,31,54,.42);backdrop-filter:blur(3px)}
+footer{color:#8a96a8}
+@media(hover:none){button:hover:not(:disabled),.day:hover{transform:none}}
+@media(max-width:650px){
+ header{padding-left:12px;padding-right:12px}.top{gap:8px}.brand{font-size:19px}.auth button{min-height:38px;padding:8px 10px}
+ nav{margin-top:10px;padding:0 0 4px;gap:4px}nav button{font-size:12px;padding:9px 11px;min-height:38px}
+ main{margin:14px auto;padding:0 10px 90px}.panel{padding:15px;border-radius:18px;margin-bottom:13px}
+ .title{font-size:19px}.monthlabel{font-size:20px}.calendar-grid{gap:3px}.weekday{font-size:10px;padding:5px 0}
+ .day{min-height:76px;padding:5px 3px;border-radius:10px}.daynum{font-size:12px}.event-dot{font-size:8px;line-height:1.25;padding:3px 3px;margin-top:4px}
+ .stats{gap:6px}.stat{padding:10px 8px;border-radius:13px}.stat strong{font-size:18px;letter-spacing:-.4px}
+ .formgrid{gap:10px}.actions{gap:6px}.actions button{padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* ===== Dark mode ===== */
+html[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#101722;--card:#182231;--ink:#e8eef8;--muted:#9aa9bd;--line:#2a394d;
+ --blue:#82a5ff;--blue2:#263858;--green:#65c9a3;--red:#ff8794;
+ --shadow:0 10px 30px rgba(0,0,0,.22);--shadow-hover:0 14px 34px rgba(0,0,0,.32);
+}
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 8% 0%,rgba(44,68,105,.24),transparent 36%),var(--bg);color:var(--ink)}
+html[data-theme="dark"] header{background:rgba(16,23,34,.90);border-color:var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18)}
+html[data-theme="dark"] .panel{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] nav button{color:var(--muted)}
+html[data-theme="dark"] nav button:hover,html[data-theme="dark"] button:not(.primary):not(.danger):hover:not(:disabled){background:#29374b;color:var(--ink)}
+html[data-theme="dark"] nav button.active,html[data-theme="dark"] .timer-mode.active{background:#263858;color:#a9c1ff;outline-color:#3d5680}
+html[data-theme="dark"] button{background:#293548;color:var(--ink);border-color:#35445a}
+html[data-theme="dark"] button.primary{background:linear-gradient(135deg,#527eea,#365fc9);color:#fff;border-color:transparent}
+html[data-theme="dark"] button.ghost{background:transparent;color:var(--muted)}
+html[data-theme="dark"] button.danger{background:#432832;color:#ff9aa5;border-color:#5a3540}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#111b29;color:var(--ink);border-color:#35445a;color-scheme:dark}
+html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus,html[data-theme="dark"] textarea:focus{background:#142033;border-color:#7899ed;box-shadow:0 0 0 4px rgba(112,148,235,.14)}
+html[data-theme="dark"] label{color:#b5c2d5}
+html[data-theme="dark"] .pill{background:#29374b;color:#b4c2d7}
+html[data-theme="dark"] .blue{background:#263858;color:#a9c1ff}
+html[data-theme="dark"] .green{background:#1d3b35;color:#78d6b0}
+html[data-theme="dark"] .day{background:#1a2636;border-color:#2b3b50;color:var(--ink)}
+html[data-theme="dark"] .day.out{background:#141e2b;color:#64758c}
+html[data-theme="dark"] .day.today{background:#202f49;border-color:#82a5ff}
+html[data-theme="dark"] .day.selected{background:#263858;border-color:#7899ed}
+html[data-theme="dark"] .weekday{color:#9aa9bd}
+html[data-theme="dark"] .event-dot{background:#263858;color:#b4c8ff}
+html[data-theme="dark"] .event-dot.study{background:#1d3b35;color:#83d9b7}
+html[data-theme="dark"] .event-dot.task{background:#443821;color:#f0c77d}
+html[data-theme="dark"] .stat{background:linear-gradient(145deg,#202d40,#1a2636);border-color:#2d3d52}
+html[data-theme="dark"] .stat strong{color:#edf3ff}
+html[data-theme="dark"] .listitem,html[data-theme="dark"] .event-item,html[data-theme="dark"] .day-detail{border-color:#2a394d}
+html[data-theme="dark"] .progress{background:#2b394d}
+html[data-theme="dark"] .progress span{background:linear-gradient(90deg,#8aa9ff,#527eea)}
+html[data-theme="dark"] .weekday-picks label{background:#202d40;border-color:#34445b;color:#d4deec}
+html[data-theme="dark"] dialog{background:#182231;color:var(--ink);border-color:#35445a}
+html[data-theme="dark"] dialog::backdrop{background:rgba(0,0,0,.66)}
+html[data-theme="dark"] .panel[style*="background"]{background:#202d40!important}
+html[data-theme="dark"] footer{color:#8292a8}
+
 </style>
 </head>
 <body>
@@ -34,6 +136,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <main>
 <section id="page-dashboard" class="hide">
  <div class="panel"><div class="title">学習ダッシュボード</div><p class="muted small">勉強時間・参考書の進捗・模試の記録をまとめて確認できるよ。</p><div id="dashboardStats" class="stats"></div></div>
+ <div class="panel"><h3 class="section-title">今日の勉強時間</h3><div id="dashboardTodayStudy"></div></div>
  <div class="panel"><h3 class="section-title">教科別の勉強時間</h3><div id="dashboardSubjects"></div></div>
  <div class="panel"><h3 class="section-title">教材別の勉強時間</h3><div id="dashboardMaterials"></div></div>
  <div class="panel"><h3 class="section-title">参考書の周回進捗</h3><div id="dashboardBooks"></div></div>
@@ -46,7 +149,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   </div>
   <div class="row between wrap" style="margin-bottom:10px"><div class="monthlabel" id="monthLabel"></div><div class="actions"><button class="viewbtn active" data-view="month">月</button><button class="viewbtn" data-view="week">週</button><button class="viewbtn" data-view="day">日</button></div></div>
   <div id="calendarGrid" class="calendar-grid"></div>
-  <div class="day-detail"><div class="row between"><b id="selectedDateLabel">選択した日</b><button class="ghost small" id="addSelectedBtn">＋ 予定を追加</button></div><div class="row wrap" style="margin:10px 0;gap:7px"><button class="ghost small" id="selectAllDayEvents">この日の予定をすべて選択</button><button class="danger small" id="bulkDeleteEvents" disabled>選択した予定を一括削除（0件）</button></div><div id="selectedEvents"></div></div>
+  <div class="day-detail"><div class="row between"><b id="selectedDateLabel">選択した日</b><button class="ghost small" id="addSelectedBtn">＋ 予定を追加</button></div><div class="row wrap" style="margin:10px 0;gap:7px"><button class="ghost small" id="selectAllDayEvents">この日の予定をすべて選択</button><button class="danger small" id="bulkDeleteEvents" disabled>選択した予定を一括削除（0件）</button></div><div id="selectedDayStudySummary" style="margin:12px 0"></div><div id="selectedEvents"></div></div>
  </div>
  <div class="panel"><h3 class="section-title">今日のサマリー</h3><div class="stats" id="summaryStats"></div></div>
 </section>
@@ -72,7 +175,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  </div>
 </section>
 <section id="page-study" class="hide">
- <div class="panel"><div class="row between"><div><div class="title">勉強記録</div><div class="muted small">教科ごとの学習時間を記録</div></div><button class="primary" id="addStudyBtn">＋ 記録</button></div><div id="studySummary" style="margin-top:14px"></div><div id="studyList"></div></div>
+ <div class="panel"><div class="row between"><div><div class="title">勉強記録</div><div class="muted small">教科ごとの学習時間を記録</div></div><button class="primary" id="addStudyBtn">＋ 記録</button></div><div id="studyTodaySummary" style="margin-top:14px"></div><div id="studySummary" style="margin-top:14px"></div><div id="studyList"></div></div>
 </section>
 <section id="page-planner" class="hide">
  <div class="panel"><div class="title">参考書から学習計画を作成</div><p class="muted small">範囲・期限・休みの曜日・周回数を設定すると、周回順にページ数を自動配分。配分方法も選べるよ。</p>
@@ -100,7 +203,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </section>
 <section id="page-settings" class="hide">
  <div class="panel"><div class="title">設定・同期</div><p class="muted small">Googleログインすると、同じアカウントでログインしたiPhone・パソコン間でデータを同期するよ。</p><div id="accountInfo" class="pill">未ログイン</div><p class="small muted">同期にはインターネット接続が必要です。ログイン前はこの端末に保存されます。</p><hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
- <h3 class="section-title">休みの曜日（初期設定）</h3><p class="small muted">学習計画を作るときの初期値。計画ごとに変更できるよ。</p><div class="weekday-picks" id="settingsWeekdays"></div><div class="form-actions"><button class="primary" id="saveSettings">設定を保存</button></div>
+ <h3 class="section-title">表示モード</h3><p class="small muted">ライト・ダークを切り替えられるよ。選んだモードはGoogleアカウントにも同期されるよ。</p><div class="field" style="max-width:320px;margin-bottom:18px"><label for="themeSelect">テーマ</label><select id="themeSelect"><option value="light">☀️ ライトモード</option><option value="dark">🌙 ダークモード</option></select></div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3 class="section-title">休みの曜日（初期設定）</h3><p class="small muted">学習計画を作るときの初期値。計画ごとに変更できるよ。</p><div class="weekday-picks" id="settingsWeekdays"></div><div class="form-actions"><button class="primary" id="saveSettings">設定を保存</button></div>
  </div>
  <div class="panel"><h3 class="section-title">データのバックアップ</h3><p class="small muted">JSON形式で保存・読み込みができます。</p><div class="actions"><button id="exportBtn">バックアップを書き出す</button><label style="margin:0"><span class="pill">バックアップを読み込む</span><input id="importFile" type="file" accept="application/json" class="hide"></label></div></div>
 </section>
@@ -136,6 +240,7 @@ const today=()=>dateKey(new Date());
 const uid=()=>Math.random().toString(36).slice(2,10);
 const blank=()=>({events:[],tasks:[],studies:[],goals:[],plans:[],settings:{daysOff:[0]}});
 let data=JSON.parse(localStorage.getItem('studyCalendarData')||'null')||blank(), currentUser=null, unsubscribe=null, saveTimer=null, view='month', cursor=new Date(), selected=today(), pendingPlan=[];
+data.settings={...blank().settings,...(data.settings||{})};if(!['light','dark'].includes(data.settings.theme))data.settings.theme='light';
 let selectedEventIds=new Set();
 function persistLocal(){localStorage.setItem('studyCalendarData',JSON.stringify(data));}
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hide');setTimeout(()=>$('toast').classList.add('hide'),2600);}
@@ -193,6 +298,12 @@ function redistributeMissedPlanEvent(id){
  data.events=data.events.filter(x=>x.id!==id);plan.eventIds=(plan.eventIds||[]).filter(x=>x!==id).concat(newIds);plan.totalItems=Math.max((plan.totalItems||plan.count||0)+chunks-1,plan.completedItems?.length||0);
  refresh();toast(`未完了の${from}〜${to}ページを今週の残り${chunks}日間に再配分したよ`);
 }
+function dailyStudySummaryHTML(date){
+ let records=data.studies.filter(s=>s.date===date),total=records.reduce((sum,s)=>sum+(Number(s.minutes)||0),0),subjects={};
+ records.forEach(s=>{let key=s.subject||'教科未設定';subjects[key]=(subjects[key]||0)+(Number(s.minutes)||0);});
+ let subjectRows=Object.entries(subjects).sort((a,b)=>b[1]-a[1]).map(([name,mins])=>`<div class="row between small" style="padding:5px 0"><span>${escapeHTML(name)}</span><b>${Math.floor(mins/60)}時間${mins%60}分</b></div>`).join('');
+ return `<div class="stats"><div class="stat"><span class="small muted">勉強時間</span><strong>${Math.floor(total/60)}時間${total%60}分</strong></div><div class="stat"><span class="small muted">記録数</span><strong>${records.length}件</strong></div><div class="stat"><span class="small muted">教科数</span><strong>${Object.keys(subjects).length}教科</strong></div></div>${subjectRows?`<div style="margin-top:8px">${subjectRows}</div>`:'<div class="small muted" style="margin-top:8px">この日の勉強記録はまだありません。</div>'}`;
+}
 function renderCalendar(){
  let y=cursor.getFullYear(),m=cursor.getMonth();$('monthLabel').textContent=`${y}年 ${m+1}月`;$('calendarSub').textContent=view==='month'?'月ごとの予定':view==='week'?'週ごとの予定':'1日の予定';
  let monthFirst=new Date(y,m,1,12),selectedDay=dateObj(selected);
@@ -204,6 +315,7 @@ function renderCalendar(){
  $('calendarGrid').style.gridTemplateColumns=view==='day'?'1fr':'repeat(7,minmax(0,1fr))';$('calendarGrid').innerHTML=html;
  $('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=b.dataset.date;if(view==='day'){}renderCalendar();});
  $('selectedDateLabel').textContent=fmt(selected)+' の予定';
+ $('selectedDayStudySummary').innerHTML=`<div class="small muted" style="margin-bottom:7px">この日の勉強時間</div>${dailyStudySummaryHTML(selected)}`;
  let evs=data.events.filter(e=>e.date===selected).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  selectedEventIds=new Set([...selectedEventIds].filter(id=>data.events.some(e=>e.id===id)));
  $('selectedEvents').innerHTML=evs.length?evs.map(e=>`<div class="event-item"><label style="display:flex;align-items:flex-start;gap:8px;margin:0;flex:1"><input type="checkbox" data-bulk-event="${e.id}" ${selectedEventIds.has(e.id)?'checked':''} style="width:18px;margin-top:3px"><span><div class="event-name">${e.done?'✓ ':''}${escapeHTML(e.title)}</div><div class="event-meta">${e.time||'時刻未設定'} · ${e.duration?e.duration+'分':'時間未設定'} · ${e.type==='study'?'勉強':e.type==='task'?'タスク':'予定'}</div></span></label><div class="actions">${e.round?`<button class="primary small" data-complete-plan="${e.id}">✓ 完了</button><button class="ghost small" data-missed-plan="${e.id}">できなかった</button>`:''}<button class="ghost" data-edit-event="${e.id}">編集</button></div></div>`).join(''):'<div class="empty">この日の予定はまだないよ</div>';
@@ -221,7 +333,7 @@ function renderTasks(){$('taskList').innerHTML=data.tasks.length?data.tasks.slic
  $('taskList').querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{let t=data.tasks.find(x=>x.id===c.dataset.task);if(!t)return;t.done=c.checked;data.events.forEach(ev=>{if(ev.taskId===t.id)ev.done=t.done;});refresh();});$('taskList').querySelectorAll('[data-edittask]').forEach(b=>b.onclick=()=>editTask(data.tasks.find(x=>x.id===b.dataset.edittask)));$('taskList').querySelectorAll('[data-deletetask]').forEach(b=>b.onclick=()=>{let t=data.tasks.find(x=>x.id===b.dataset.deletetask);if(!t)return;if(!confirm(`「${t.title}」を削除します。関連するカレンダー予定も削除しますか？`))return;data.tasks=data.tasks.filter(x=>x.id!==t.id);data.events=data.events.filter(x=>x.taskId!==t.id);refresh();toast('タスクと関連する予定を削除したよ');});}
 function editTask(t=null){$('taskForm').reset();$('taskId').value=t?.id||'';$('taskTitle').value=t?.title||'';$('taskDue').value=t?.due||'';$('taskSubject').value=t?.subject||'';$('taskNote').value=t?.note||'';$('taskDialog').showModal();}
 $('addTaskBtn').onclick=()=>editTask();$('taskForm').onsubmit=e=>{e.preventDefault();let id=$('taskId').value||uid(),old=data.tasks.find(x=>x.id===id),t={id,title:$('taskTitle').value.trim(),due:$('taskDue').value,subject:$('taskSubject').value,note:$('taskNote').value,done:old?.done||false};if(old)data.tasks=data.tasks.map(x=>x.id===id?t:x);else data.tasks.push(t);let linked=data.events.find(x=>x.taskId===id);if(t.due){if(linked){linked.title=t.title;linked.date=t.due;linked.type='task';linked.done=t.done;linked.note=[t.subject,t.note].filter(Boolean).join(' · ');}else data.events.push({id:uid(),taskId:id,title:t.title,date:t.due,type:'task',time:'',duration:0,done:t.done,note:[t.subject,t.note].filter(Boolean).join(' · ')});}else if(linked){data.events=data.events.filter(x=>x.taskId!==id);}$('taskDialog').close();refresh();toast(t.due?'タスクをカレンダーにも反映したよ':'タスクを保存したよ');};
-function renderStudy(){let totals={};data.studies.forEach(s=>totals[s.subject]=(totals[s.subject]||0)+s.minutes);let total=Object.values(totals).reduce((a,b)=>a+b,0);$('studySummary').innerHTML=`<div class="stats"><div class="stat"><span class="small muted">累計勉強時間</span><strong>${Math.floor(total/60)}時間${total%60}分</strong></div><div class="stat"><span class="small muted">記録数</span><strong>${data.studies.length}件</strong></div><div class="stat"><span class="small muted">教科数</span><strong>${Object.keys(totals).length}教科</strong></div></div><div style="margin-top:12px">${Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(s)}</b><span>${Math.floor(n/60)}時間${n%60}分</span></div><div class="progress"><span style="width:${total?n/total*100:0}%"></span></div></div>`).join('')}</div>`;
+function renderStudy(){$('studyTodaySummary').innerHTML=`<h3 class="section-title">今日の勉強時間</h3>${dailyStudySummaryHTML(today())}`;let totals={};data.studies.forEach(s=>totals[s.subject]=(totals[s.subject]||0)+s.minutes);let total=Object.values(totals).reduce((a,b)=>a+b,0);$('studySummary').innerHTML=`<div class="stats"><div class="stat"><span class="small muted">累計勉強時間</span><strong>${Math.floor(total/60)}時間${total%60}分</strong></div><div class="stat"><span class="small muted">記録数</span><strong>${data.studies.length}件</strong></div><div class="stat"><span class="small muted">教科数</span><strong>${Object.keys(totals).length}教科</strong></div></div><div style="margin-top:12px">${Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(s)}</b><span>${Math.floor(n/60)}時間${n%60}分</span></div><div class="progress"><span style="width:${total?n/total*100:0}%"></span></div></div>`).join('')}</div>`;
  $('studyList').innerHTML=data.studies.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(s=>`<div class="event-item"><div><b>${escapeHTML(s.subject)} · ${s.minutes}分</b><div class="event-meta">${fmt(s.date)} ${s.material?`· ${escapeHTML(s.material)} `:''}${escapeHTML(s.content||'')}</div></div><button class="danger small" data-delstudy="${s.id}">削除</button></div>`).join('')||'<div class="empty">まだ記録がないよ</div>'; $('studyList').querySelectorAll('[data-delstudy]').forEach(b=>b.onclick=()=>{data.studies=data.studies.filter(s=>s.id!==b.dataset.delstudy);refresh();});}
 $('addStudyBtn').onclick=()=>{$('studyForm').reset();$('studyDate').value=today();$('studyDialog').showModal();};$('studyForm').onsubmit=e=>{e.preventDefault();data.studies.push({id:uid(),date:$('studyDate').value,subject:$('studySubject').value,minutes:Number($('studyMinutes').value),material:$('studyMaterial').value,content:$('studyContent').value});$('studyDialog').close();refresh();toast('勉強時間を記録したよ');};
 // 勉強タイマー：計測中の状態は端末内のメモリだけに保持し、終了時に勉強記録へ保存
@@ -287,10 +399,11 @@ function replan(id){
 }
 $('saveSettings').onclick=()=>{data.settings.daysOff=checkedDays('settingsWeekdays');refresh();toast('休みの曜日を保存したよ');};
 $('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='study-calendar-backup.json';a.click();URL.revokeObjectURL(a.href);};
-$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.events||!x.tasks)throw Error();data={...blank(),...x};refresh();toast('バックアップを読み込んだよ');}catch{toast('ファイルを読み込めませんでした');}};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.events||!x.tasks)throw Error();data={...blank(),...x};data.settings={...blank().settings,...(data.settings||{})};refresh();toast('バックアップを読み込んだよ');}catch{toast('ファイルを読み込めませんでした');}};
 
 function renderDashboard(){
  let now=new Date(),month=dateKey(now).slice(0,7),thisMonth=data.studies.filter(x=>(x.date||'').startsWith(month)).reduce((a,x)=>a+(Number(x.minutes)||0),0),all=data.studies.reduce((a,x)=>a+(Number(x.minutes)||0),0),completed=data.plans.reduce((n,p)=>n+(p.completedItems||[]).length+data.events.filter(e=>(p.eventIds||[]).includes(e.id)&&e.done).length,0),totalPlan=data.plans.reduce((n,p)=>n+(p.totalItems||p.count||((p.eventIds||[]).length+(p.completedItems||[]).length)),0);
+ $('dashboardTodayStudy').innerHTML=dailyStudySummaryHTML(today());
  $('dashboardStats').innerHTML=`<div class="stat"><span class="small muted">今月の勉強時間</span><strong>${Math.floor(thisMonth/60)}時間${thisMonth%60}分</strong></div><div class="stat"><span class="small muted">累計勉強時間</span><strong>${Math.floor(all/60)}時間${all%60}分</strong></div><div class="stat"><span class="small muted">学習予定の達成</span><strong>${totalPlan?Math.round(completed/totalPlan*100):0}%</strong></div>`;
  let totals={};data.studies.forEach(x=>totals[x.subject]=(totals[x.subject]||0)+x.minutes);$('dashboardSubjects').innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(k)}</b><span>${Math.floor(v/60)}時間${v%60}分</span></div><div class="progress"><span style="width:${all?v/all*100:0}%"></span></div></div>`).join('')||'<div class="empty">勉強記録を追加すると、ここに表示されるよ</div>';
  let materials={};data.studies.forEach(x=>{let k=x.material||'教材未設定';materials[k]=(materials[k]||0)+(Number(x.minutes)||0);});$('dashboardMaterials').innerHTML=Object.entries(materials).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(k)}</b><span>${Math.floor(v/60)}時間${v%60}分</span></div></div>`).join('')||'<div class="empty">教材名を入力して勉強を記録すると表示されるよ</div>';
@@ -299,11 +412,13 @@ function renderDashboard(){
 }
 
 function syncTaskEvents(){data.tasks.forEach(t=>{let linked=data.events.filter(x=>x.taskId===t.id);if(!t.due){if(linked.length)data.events=data.events.filter(x=>x.taskId!==t.id);return;}let ev=linked[0];if(ev){ev.title=t.title;ev.date=t.due;ev.type='task';ev.done=!!t.done;ev.note=[t.subject,t.note].filter(Boolean).join(' · ');linked.slice(1).forEach(extra=>data.events=data.events.filter(x=>x.id!==extra.id));}else data.events.push({id:uid(),taskId:t.id,title:t.title,date:t.due,type:'task',time:'',duration:0,done:!!t.done,note:[t.subject,t.note].filter(Boolean).join(' · ')});});}
-function renderAll(){syncTaskEvents();renderDashboard();renderCalendar();renderTasks();renderStudy();renderGoals();renderPlanner();$('accountInfo').textContent=currentUser?`ログイン中：${currentUser.email}`:'未ログイン';}
+function applyTheme(){let theme=data.settings?.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=theme;$('themeSelect').value=theme;document.querySelector('meta[name=theme-color]')?.setAttribute('content',theme==='dark'?'#101722':'#f7f9fc');}
+$('themeSelect').onchange=()=>{data.settings.theme=$('themeSelect').value==='dark'?'dark':'light';applyTheme();persistLocal();saveCloud();toast(data.settings.theme==='dark'?'ダークモードに切り替えたよ':'ライトモードに切り替えたよ');};
+function renderAll(){applyTheme();syncTaskEvents();renderDashboard();renderCalendar();renderTasks();renderStudy();renderGoals();renderPlanner();$('accountInfo').textContent=currentUser?`ログイン中：${currentUser.email}`:'未ログイン';}
 $('loginBtn').onclick=async()=>{try{await signInWithPopup(auth,provider);}catch(e){console.error(e);toast('ログインに失敗しました：'+e.code);}};
 $('logoutBtn').onclick=()=>signOut(auth);
 
-onAuthStateChanged(auth,async user=>{currentUser=user;$('loginBtn').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);if(unsubscribe){unsubscribe();unsubscribe=null;}if(user){setSync('Googleアカウントに接続中…');const ref=doc(db,'users',user.uid,'appData','main');try{let snap=await getDoc(ref);if(snap.exists()&&snap.data().payload){data={...blank(),...snap.data().payload};persistLocal();}else{await setDoc(ref,{payload:data,updatedAt:Date.now()});}unsubscribe=onSnapshot(ref,s=>{if(s.exists()&&s.data().payload){data={...blank(),...s.data().payload};persistLocal();renderAll();setSync('✓ Googleアカウントに同期済み');}},err=>{console.error(err);setSync('同期エラー：ルールを確認');});setSync('✓ Googleアカウントに同期済み');}catch(e){console.error(e);setSync('同期できません：Firestore設定を確認');toast('クラウド同期に失敗しました');}}else setSync('この端末に保存中');renderAll();});
+onAuthStateChanged(auth,async user=>{currentUser=user;$('loginBtn').classList.toggle('hide',!!user);$('logoutBtn').classList.toggle('hide',!user);if(unsubscribe){unsubscribe();unsubscribe=null;}if(user){setSync('Googleアカウントに接続中…');const ref=doc(db,'users',user.uid,'appData','main');try{let snap=await getDoc(ref);if(snap.exists()&&snap.data().payload){data={...blank(),...snap.data().payload};data.settings={...blank().settings,...(data.settings||{})};persistLocal();}else{await setDoc(ref,{payload:data,updatedAt:Date.now()});}unsubscribe=onSnapshot(ref,s=>{if(s.exists()&&s.data().payload){data={...blank(),...s.data().payload};data.settings={...blank().settings,...(data.settings||{})};persistLocal();renderAll();setSync('✓ Googleアカウントに同期済み');}},err=>{console.error(err);setSync('同期エラー：ルールを確認');});setSync('✓ Googleアカウントに同期済み');}catch(e){console.error(e);setSync('同期できません：Firestore設定を確認');toast('クラウド同期に失敗しました');}}else setSync('この端末に保存中');renderAll();});
 $('planStart').value=today();let future=new Date();future.setDate(future.getDate()+14);$('planEnd').value=dateKey(future);$('studyDate').value=today();renderAll();
 </script>
 </body></html>
