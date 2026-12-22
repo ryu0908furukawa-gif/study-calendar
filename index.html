@@ -193,7 +193,7 @@ button:focus-visible{outline-offset:3px}
    <div class="field"><label>教科</label><select id="bookSubject"><option>英語</option><option>数学</option><option>国語</option><option>物理</option><option>化学</option><option>生物</option><option>社会</option><option>情報</option><option>その他</option></select></div>
    <div class="field"><label>開始日</label><input id="planStart" type="date" required></div>
    <div class="field"><label>期限</label><input id="planEnd" type="date" required></div>
-   <div class="field full"><label>計画方法</label><select id="plannerMode"><option value="range">範囲を期限までに終わらせる</option><option value="daily">毎日決まったページ数を繰り返す</option></select></div>
+   <div class="field full"><label>計画方法</label><select id="plannerMode"><option value="range">範囲を期限までに終わらせる</option><option value="daily">毎日決まった量を繰り返す</option></select></div>
    <div class="formgrid full" id="rangeFields">
     <div class="field"><label>開始ページ</label><input id="pageStart" type="number" min="1" required placeholder="48"></div>
     <div class="field"><label>終了ページ</label><input id="pageEnd" type="number" min="1" required placeholder="120"></div>
@@ -201,7 +201,7 @@ button:focus-visible{outline-offset:3px}
     <div class="field"><label>周回ごとの配分</label><select id="roundMode"><option value="same">① 毎周同じペース</option><option value="faster" selected>② 周回ごとに速くする</option></select></div>
     <div class="field"><label>1日のページ数上限（任意）</label><input id="dailyCap" type="number" min="1" placeholder="空欄なら均等"></div>
    </div>
-   <div class="formgrid full hide" id="dailyFields"><div class="field"><label>毎日のページ数</label><input id="dailyPages" type="number" min="1" placeholder="例：10"></div><p class="small muted">開始日から期限まで、休みの日を除いて毎日同じページ数分の予定を作るよ。</p></div>
+   <div class="formgrid full hide" id="dailyFields"><div class="field"><label>毎日の量</label><input id="dailyPages" type="number" min="1" step="1" placeholder="例：50"></div><div class="field"><label>単位</label><select id="dailyUnit"><option value="ページ">ページ</option><option value="単元">単元</option><option value="単語">単語</option><option value="問">問</option><option value="題">題</option><option value="セット">セット</option></select></div><p class="small muted">開始日から期限まで、休みの日を除いて毎日同じ量の予定を作るよ。</p></div>
    <div class="field full"><label>休みにする曜日</label><div class="weekday-picks" id="weekdayPicks"></div></div>
    <div class="field full"><label>特定の休みの日（任意・カンマ区切り）</label><input id="extraDaysOff" placeholder="例：2026-12-12, 2026-12-18"></div>
   </div><div class="form-actions"><button type="submit" class="primary">学習予定を作成</button></div>
@@ -285,12 +285,15 @@ function pageRangeFromEvent(ev){
  a=Number(m[1]);b=Number(m[2]);
  return Number.isInteger(a)&&Number.isInteger(b)&&a>0&&b>=a?[a,b]:null;
 }
+function dailyAmountOf(obj){return Number(obj?.dailyAmount??obj?.dailyPages)||0;}
+function dailyUnitOf(obj){return obj?.dailyUnit||(obj?.dailyPages?'ページ':'ページ');}
+function dailyLabel(amount,unit){return `${amount}${unit}分`; }
 function completePlanEvent(id){
  let ev=data.events.find(x=>x.id===id);if(!ev)return;
  let plan=findPlanForEvent(ev);if(!plan){toast('この学習予定の計画情報が見つかりません');return;}
  if(!confirm(`「${ev.title}」を完了にする？カレンダーからは削除され、達成記録に残るよ。`))return;
  let range=pageRangeFromEvent(ev);plan.completedItems=plan.completedItems||[];
- plan.completedItems.push({id:uid(),date:ev.date,title:ev.title,round:ev.round||1,pageStart:range?.[0]||null,pageEnd:range?.[1]||null,dailyPages:Number(ev.dailyPages)||null});
+ plan.completedItems.push({id:uid(),date:ev.date,title:ev.title,round:ev.round||1,pageStart:range?.[0]||null,pageEnd:range?.[1]||null,dailyAmount:dailyAmountOf(ev)||null,dailyPages:Number(ev.dailyPages)||null,dailyUnit:dailyUnitOf(ev)});
  data.events=data.events.filter(x=>x.id!==id);plan.eventIds=(plan.eventIds||[]).filter(x=>x!==id);
  refresh();toast('完了！カレンダーから予定を消して、達成記録に保存したよ');
 }
@@ -307,13 +310,14 @@ function redistributePlanWork(plan,startDate,endDate,label='未完了の学習�
  let extra=Array.isArray(plan.extraDaysOff)?plan.extraDaysOff:[];
  let dates=[];for(let d=dateObj(startDate);d<=dateObj(endDate);d.setDate(d.getDate()+1)){let ds=dateKey(d);if(ds>startDate&&!off.includes(d.getDay())&&!extra.includes(ds))dates.push(ds);}
  if(!dates.length){toast('再配分できる日がありません。期限を延ばすか、休みの設定を見直してね');return;}
- let daily=plan.planType==='daily'||work.some(e=>Number(e.dailyPages)>0);
+ let daily=plan.planType==='daily'||work.some(e=>dailyAmountOf(e)>0);
  let newEvents=[];
  if(daily){
-  let total=work.reduce((sum,e)=>sum+(Number(e.dailyPages)||Number(plan.dailyPages)||0),0);
-  if(total<=0){toast('毎日のページ数を読み取れませんでした');return;}
+  let total=work.reduce((sum,e)=>sum+(dailyAmountOf(e)||dailyAmountOf(plan)),0);
+  let unit=dailyUnitOf(work[0]||plan);
+  if(total<=0){toast('毎日の学習量を読み取れませんでした');return;}
   let days=Math.min(dates.length,total),base=Math.floor(total/days),rem=total%days;
-  for(let i=0;i<days;i++){let n=base+(i<rem?1:0);newEvents.push({id:uid(),planId:plan.id,title:`${plan.name} ${n}ページ分（再配分）`,date:dates[i],type:'study',time:'',duration:0,done:false,round:1,dailyPages:n,note:`${plan.subject}・毎日の学習量を再配分`});}
+  for(let i=0;i<days;i++){let n=base+(i<rem?1:0);newEvents.push({id:uid(),planId:plan.id,title:`${plan.name} ${dailyLabel(n,unit)}（再配分）`,date:dates[i],type:'study',time:'',duration:0,done:false,round:1,dailyAmount:n,dailyPages:unit==='ページ'?n:null,dailyUnit:unit,note:`${plan.subject}・毎日の学習量を再配分`});}
  }else{
   let groups={};
   for(let e of work){let range=pageRangeFromEvent(e);if(!range)continue;let r=e.round||Number((e.note||'').match(/(\d+)周目/)?.[1])||1;(groups[r]??=[]);for(let n=range[0];n<=range[1];n++)groups[r].push(n);}
@@ -396,7 +400,7 @@ function renderGoals(){$('goalList').innerHTML=data.goals.slice().sort((a,b)=>(b
 $('addGoalBtn').onclick=()=>{$('goalForm').reset();$('goalDate').value=today();$('goalDialog').showModal();};$('goalForm').onsubmit=e=>{e.preventDefault();data.goals.push({id:uid(),title:$('goalTitle').value,type:$('goalType').value,date:$('goalDate').value,score:$('goalScore').value,note:$('goalNote').value});$('goalDialog').close();refresh();};
 function weekdayHTML(id,days){$(id).innerHTML=['日','月','火','水','木','金','土'].map((n,i)=>`<label><input type="checkbox" value="${i}" ${days.includes(i)?'checked':''}>${n}</label>`).join('');}
 function checkedDays(id){return [...$(id).querySelectorAll('input:checked')].map(x=>Number(x.value));}
-function renderPlanner(){weekdayHTML('weekdayPicks',data.settings.daysOff||[0]);weekdayHTML('settingsWeekdays',data.settings.daysOff||[0]);$('plansList').innerHTML=data.plans.length?data.plans.slice().reverse().map(p=>`<div class="listitem"><b>${escapeHTML(p.name)}</b><div class="small muted">${escapeHTML(p.subject)} · ${p.planType==='daily'?`毎日${p.dailyPages}ページ分`:`${p.startPage}〜${p.endPage}ページ・${p.rounds||1}周`} · ${p.start}〜${p.end} · ${p.count}日分</div><div class="actions" style="margin-top:7px"><button class="ghost small" data-replan="${p.id}">未完了分を再配分</button><button class="danger small" data-delete-plan="${p.id}">学習計画を削除</button></div></div>`).join(''):'まだ学習計画はありません。';$('plansList').querySelectorAll('[data-replan]').forEach(b=>b.onclick=()=>replan(b.dataset.replan));$('plansList').querySelectorAll('[data-delete-plan]').forEach(b=>b.onclick=()=>{let p=data.plans.find(x=>x.id===b.dataset.deletePlan);if(!p)return;let ids=p.eventIds||[];if(!confirm(`「${p.name}」の学習計画と、そこから作成したカレンダー予定${ids.length}件を削除します。よろしいですか？`))return;data.events=data.events.filter(e=>!ids.includes(e.id));data.plans=data.plans.filter(x=>x.id!==p.id);ids.forEach(id=>selectedEventIds.delete(id));refresh();toast('学習計画と関連する予定を削除したよ');});}
+function renderPlanner(){weekdayHTML('weekdayPicks',data.settings.daysOff||[0]);weekdayHTML('settingsWeekdays',data.settings.daysOff||[0]);$('plansList').innerHTML=data.plans.length?data.plans.slice().reverse().map(p=>`<div class="listitem"><b>${escapeHTML(p.name)}</b><div class="small muted">${escapeHTML(p.subject)} · ${p.planType==='daily'?`毎日${dailyLabel(dailyAmountOf(p),dailyUnitOf(p))}`:`${p.startPage}〜${p.endPage}ページ・${p.rounds||1}周`} · ${p.start}〜${p.end} · ${p.count}日分</div><div class="actions" style="margin-top:7px"><button class="ghost small" data-replan="${p.id}">未完了分を再配分</button><button class="danger small" data-delete-plan="${p.id}">学習計画を削除</button></div></div>`).join(''):'まだ学習計画はありません。';$('plansList').querySelectorAll('[data-replan]').forEach(b=>b.onclick=()=>replan(b.dataset.replan));$('plansList').querySelectorAll('[data-delete-plan]').forEach(b=>b.onclick=()=>{let p=data.plans.find(x=>x.id===b.dataset.deletePlan);if(!p)return;let ids=p.eventIds||[];if(!confirm(`「${p.name}」の学習計画と、そこから作成したカレンダー予定${ids.length}件を削除します。よろしいですか？`))return;data.events=data.events.filter(e=>!ids.includes(e.id));data.plans=data.plans.filter(x=>x.id!==p.id);ids.forEach(id=>selectedEventIds.delete(id));refresh();toast('学習計画と関連する予定を削除したよ');});}
 function distributePages(dates,sp,ep,name,subject,round,cap){
  let total=ep-sp+1,base=Math.floor(total/dates.length),rem=total%dates.length,cur=sp,out=[];
  dates.forEach((date,i)=>{let n=base+(i<rem?1:0);if(n>cap)throw Error('cap');let from=cur,to=cur+n-1;cur=to+1;out.push({date,from,to,name,subject,round});});
@@ -410,10 +414,10 @@ function buildPlan(e){
  if(!dates.length){toast('勉強できる日がありません。休みの設定を確認してね');return;}
  pendingPlan=[];
  if(modeType==='daily'){
-  let pages=Number($('dailyPages').value);if(!Number.isInteger(pages)||pages<1){toast('毎日のページ数を入力してね');return;}
-  pendingPlan=dates.map(date=>({date,name,subject,round:1,dailyPages:pages}));
-  $('planCount').textContent=`${pendingPlan.length}日間・毎日${pages}ページ分`;
-  $('planInfo').textContent=`${name}：${start}から${end}まで、休みの日を除いて毎日${pages}ページ分ずつ繰り返します。`;
+  let amount=Number($('dailyPages').value),unit=$('dailyUnit').value;if(!Number.isInteger(amount)||amount<1){toast('毎日の量を入力してね');return;}
+  pendingPlan=dates.map(date=>({date,name,subject,round:1,dailyAmount:amount,dailyPages:unit==='ページ'?amount:null,dailyUnit:unit}));
+  $('planCount').textContent=`${pendingPlan.length}日間・毎日${dailyLabel(amount,unit)}`;
+  $('planInfo').textContent=`${name}：${start}から${end}まで、休みの日を除いて毎日${dailyLabel(amount,unit)}ずつ繰り返します。`;
  }else{
   let sp=Number($('pageStart').value),ep=Number($('pageEnd').value),cap=Number($('dailyCap').value)||Infinity,rounds=Number($('roundCount').value)||1,mode=$('roundMode').value;
   if(!sp||ep<sp){toast('開始ページと終了ページを確認してね');return;}
@@ -427,7 +431,7 @@ function buildPlan(e){
  renderPlanRows();$('planPreview').classList.remove('hide');$('planPreview').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function renderPlanRows(){
- $('planRows').innerHTML=pendingPlan.map((p,i)=>`<div class="event-item"><div><b>${fmt(p.date)}${p.round?` · ${p.round}周目`:''}</b><div class="event-meta">${p.dailyPages?`${p.dailyPages}ページ分`:`${p.from}〜${p.to}ページ（${p.to-p.from+1}ページ）`}</div></div><button class="ghost small" data-remove-plan="${i}">除外</button></div>`).join('');
+ $('planRows').innerHTML=pendingPlan.map((p,i)=>`<div class="event-item"><div><b>${fmt(p.date)}${p.round?` · ${p.round}周目`:''}</b><div class="event-meta">${p.dailyAmount?dailyLabel(p.dailyAmount,p.dailyUnit||'ページ'):`${p.from}〜${p.to}ページ（${p.to-p.from+1}ページ）`}</div></div><button class="ghost small" data-remove-plan="${i}">除外</button></div>`).join('');
  $('planRows').querySelectorAll('[data-remove-plan]').forEach(b=>b.onclick=()=>{pendingPlan.splice(Number(b.dataset.removePlan),1);renderPlanRows();$('planCount').textContent=`${pendingPlan.length}日間`;});
 }
 function updatePlannerMode(){let daily=$('plannerMode').value==='daily';$('rangeFields').classList.toggle('hide',daily);$('dailyFields').classList.toggle('hide',!daily);$('pageStart').required=!daily;$('pageEnd').required=!daily;$('dailyPages').required=daily;}
@@ -435,10 +439,10 @@ $('plannerMode').onchange=updatePlannerMode;updatePlannerMode();
 $('plannerForm').onsubmit=buildPlan;$('cancelPlan').onclick=()=>$('planPreview').classList.add('hide');
 $('registerPlan').onclick=()=>{
  if(!pendingPlan.length){toast('登録する予定がありません');return;}
- let planId=uid(),first=pendingPlan[0],last=pendingPlan[pendingPlan.length-1],eventIds=[],daily=!!first.dailyPages;
- pendingPlan.forEach(p=>{let ev=daily?{id:uid(),planId,title:`${p.name} ${p.dailyPages}ページ分`,date:p.date,type:'study',time:'',duration:0,done:false,round:1,dailyPages:p.dailyPages,note:`${p.subject}・毎日の学習量`}:{id:uid(),planId,title:`${p.name} ${p.from}〜${p.to}ページ`,date:p.date,type:'study',time:'',duration:0,done:false,round:p.round,pageStart:p.from,pageEnd:p.to,note:`${p.subject}・${p.round}周目・自動学習計画`};data.events.push(ev);eventIds.push(ev.id);});
+ let planId=uid(),first=pendingPlan[0],last=pendingPlan[pendingPlan.length-1],eventIds=[],daily=!!first.dailyAmount||!!first.dailyPages;
+ pendingPlan.forEach(p=>{let ev=daily?{id:uid(),planId,title:`${p.name} ${dailyLabel(p.dailyAmount??p.dailyPages,p.dailyUnit||'ページ')}`,date:p.date,type:'study',time:'',duration:0,done:false,round:1,dailyAmount:p.dailyAmount??p.dailyPages,dailyPages:(p.dailyUnit||'ページ')==='ページ'?(p.dailyAmount??p.dailyPages):null,dailyUnit:p.dailyUnit||'ページ',note:`${p.subject}・毎日の学習量`}:{id:uid(),planId,title:`${p.name} ${p.from}〜${p.to}ページ`,date:p.date,type:'study',time:'',duration:0,done:false,round:p.round,pageStart:p.from,pageEnd:p.to,note:`${p.subject}・${p.round}周目・自動学習計画`};data.events.push(ev);eventIds.push(ev.id);});
  let plan={id:planId,planType:daily?'daily':'range',name:first.name,subject:first.subject,start:first.date,end:last.date,count:pendingPlan.length,totalItems:pendingPlan.length,completedItems:[],rounds:daily?1:(Number($('roundCount').value)||1),mode:daily?'daily':$('roundMode').value,eventIds,daysOff:checkedDays('weekdayPicks'),extraDaysOff:$('extraDaysOff').value.split(',').map(x=>x.trim()).filter(Boolean)};
- if(daily){plan.dailyPages=Number(first.dailyPages);plan.startPage=null;plan.endPage=null;}else{plan.startPage=Number($('pageStart').value);plan.endPage=Number($('pageEnd').value);}
+ if(daily){plan.dailyAmount=Number(first.dailyAmount??first.dailyPages);plan.dailyPages=(first.dailyUnit||'ページ')==='ページ'?plan.dailyAmount:null;plan.dailyUnit=first.dailyUnit||'ページ';plan.startPage=null;plan.endPage=null;}else{plan.startPage=Number($('pageStart').value);plan.endPage=Number($('pageEnd').value);}
  data.plans.push(plan);pendingPlan=[];$('planPreview').classList.add('hide');refresh();toast('学習予定をカレンダーに登録したよ！');showPage('calendar');
 };
 function replan(id){
@@ -467,7 +471,7 @@ function renderDashboard(){
  $('dashboardStats').innerHTML=`<div class="stat"><span class="small muted">今月の勉強時間</span><strong>${Math.floor(thisMonth/60)}時間${thisMonth%60}分</strong></div><div class="stat"><span class="small muted">累計勉強時間</span><strong>${Math.floor(all/60)}時間${all%60}分</strong></div><div class="stat"><span class="small muted">学習予定の達成</span><strong>${totalPlan?Math.round(completed/totalPlan*100):0}%</strong></div>`;
  let totals={};data.studies.forEach(x=>totals[x.subject]=(totals[x.subject]||0)+x.minutes);$('dashboardSubjects').innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(k)}</b><span>${Math.floor(v/60)}時間${v%60}分</span></div><div class="progress"><span style="width:${all?v/all*100:0}%"></span></div></div>`).join('')||'<div class="empty">勉強記録を追加すると、ここに表示されるよ</div>';
  let materials={};data.studies.forEach(x=>{let k=x.material||'教材未設定';materials[k]=(materials[k]||0)+(Number(x.minutes)||0);});$('dashboardMaterials').innerHTML=Object.entries(materials).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(k)}</b><span>${Math.floor(v/60)}時間${v%60}分</span></div></div>`).join('')||'<div class="empty">教材名を入力して勉強を記録すると表示されるよ</div>';
- $('dashboardBooks').innerHTML=data.plans.map(p=>{let evs=data.events.filter(e=>p.eventIds?.includes(e.id)),completedItems=p.completedItems||[],done=completedItems.length+evs.filter(e=>e.done).length,allN=p.totalItems||p.count||evs.length+completedItems.length,rounds=Array.from({length:p.rounds||1},(_,i)=>i+1).map(r=>{let group=evs.filter(e=>(e.round||1)===r),gd=group.filter(e=>e.done).length+completedItems.filter(e=>(e.round||1)===r).length,totalR=group.length+completedItems.filter(e=>(e.round||1)===r).length;return `<div class="small muted">${r}周目：${gd}/${totalR}日完了</div>`}).join('');return `<div class="listitem"><div class="row between"><b>${escapeHTML(p.name)}</b><span class="small">${allN?Math.round(done/allN*100):0}%</span></div><div class="progress"><span style="width:${allN?done/allN*100:0}%"></span></div><div class="small muted">${p.planType==='daily'?`毎日${p.dailyPages}ページ分`:`${p.startPage}〜${p.endPage}ページ · ${p.rounds||1}周`}</div>${rounds}</div>`}).join('')||'<div class="empty">学習計画を作成すると、周回ごとの進捗が表示されるよ</div>';
+ $('dashboardBooks').innerHTML=data.plans.map(p=>{let evs=data.events.filter(e=>p.eventIds?.includes(e.id)),completedItems=p.completedItems||[],done=completedItems.length+evs.filter(e=>e.done).length,allN=p.totalItems||p.count||evs.length+completedItems.length,rounds=Array.from({length:p.rounds||1},(_,i)=>i+1).map(r=>{let group=evs.filter(e=>(e.round||1)===r),gd=group.filter(e=>e.done).length+completedItems.filter(e=>(e.round||1)===r).length,totalR=group.length+completedItems.filter(e=>(e.round||1)===r).length;return `<div class="small muted">${r}周目：${gd}/${totalR}日完了</div>`}).join('');return `<div class="listitem"><div class="row between"><b>${escapeHTML(p.name)}</b><span class="small">${allN?Math.round(done/allN*100):0}%</span></div><div class="progress"><span style="width:${allN?done/allN*100:0}%"></span></div><div class="small muted">${p.planType==='daily'?`毎日${dailyLabel(dailyAmountOf(p),dailyUnitOf(p))}`:`${p.startPage}〜${p.endPage}ページ · ${p.rounds||1}周`}</div>${rounds}</div>`}).join('')||'<div class="empty">学習計画を作成すると、周回ごとの進捗が表示されるよ</div>';
  let mocks=data.goals.filter(g=>g.type==='模試').sort((a,b)=>(b.date||'').localeCompare(a.date||''));$('dashboardMocks').innerHTML=mocks.map(g=>`<div class="listitem"><b>${escapeHTML(g.title)}</b><div class="small muted">${g.date?fmt(g.date):''} · ${escapeHTML(g.score||'得点未入力')}</div>${g.note?`<div class="small muted">${escapeHTML(g.note)}</div>`:''}</div>`).join('')||'<div class="empty">「目標・模試」から模試の結果を記録してね</div>';
 }
 
