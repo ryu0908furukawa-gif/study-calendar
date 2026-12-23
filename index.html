@@ -20,6 +20,12 @@ dialog{border:0;border-radius:20px;width:min(560px,calc(100% - 24px));padding:20
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media(max-width:650px){main{padding:0 10px 90px}.panel{padding:13px;border-radius:17px}.day{min-height:76px;padding:4px}.event-dot{font-size:9px;padding:2px}.formgrid{grid-template-columns:1fr 1fr}.stats strong{font-size:18px}.top{align-items:flex-start}.brand{font-size:18px}}
 
+
+.daily-study-records{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+.daily-study-record{padding:10px 11px;margin-top:7px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.daily-study-record strong{font-size:13px;white-space:nowrap;color:var(--blue)}
+.daily-study-material{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+
 /* ===== Premium, usability-first visual refresh ===== */
 :root{
  --bg:#f4f7fb;--card:#ffffff;--ink:#17243a;--muted:#718096;--line:#e5ebf3;
@@ -254,11 +260,16 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const blank=()=>({events:[],tasks:[],studies:[],goals:[],plans:[],settings:{daysOff:[0],weekStartDay:0}});
 let data=JSON.parse(localStorage.getItem('studyCalendarData')||'null')||blank(), currentUser=null, unsubscribe=null, saveTimer=null, view='month', cursor=new Date(), selected=today(), pendingPlan=[];
 data.settings={...blank().settings,...(data.settings||{})};if(!['light','dark'].includes(data.settings.theme))data.settings.theme='light';if(![0,1].includes(Number(data.settings.weekStartDay)))data.settings.weekStartDay=0;
-function normalizeSocialSubjectNames(){data.studies=(data.studies||[]).map(x=>x.subject==='地理'?{...x,subject:'社会'}:x);data.plans=(data.plans||[]).map(x=>x.subject==='地理'?{...x,subject:'社会'}:x);}
+function normalizeSocialSubjectNames(){['studies','plans','tasks','events','goals'].forEach(key=>{data[key]=(data[key]||[]).map(item=>item&&item.subject==='地理'?{...item,subject:'社会'}:item);});}
 normalizeSocialSubjectNames();
 let selectedEventIds=new Set();
 function persistLocal(){localStorage.setItem('studyCalendarData',JSON.stringify(data));}
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hide');setTimeout(()=>$('toast').classList.add('hide'),2600);}
+let loginReminderAt=0;function remindLogin(){if(currentUser)return;const now=Date.now();if(now-loginReminderAt<900)return;loginReminderAt=now;toast('ログインしていません、大丈夫かな？');}
+// 未ログイン時は、ログイン操作以外の画面操作に気づけるよう案内する（操作自体は妨げない）
+document.addEventListener('click',e=>{const control=e.target.closest('button,input,select,textarea,[role=button]');if(control&&control.id!=='loginBtn'&&!control.disabled)remindLogin();},true);
+document.addEventListener('change',e=>{if(e.target.matches('input,select,textarea'))remindLogin();},true);
+document.addEventListener('submit',e=>{if(e.target.id!=='loginForm')remindLogin();},true);
 function setSync(s){$('syncState').textContent=s;}
 function saveCloud(){persistLocal();if(!currentUser)return;clearTimeout(saveTimer);setSync('クラウドに同期中…');saveTimer=setTimeout(async()=>{try{await setDoc(doc(db,'users',currentUser.uid,'appData','main'),{payload:data,updatedAt:Date.now()});setSync('✓ Googleアカウントに同期済み');}catch(e){setSync('同期エラー：通信を確認');console.error(e);}},500);}
 function refresh(){persistLocal();renderAll();saveCloud();}
@@ -342,11 +353,12 @@ function redistributePlanWork(plan,startDate,endDate,label='未完了の学習�
  plan.end=endDate;plan.totalItems=(plan.completedItems||[]).length+data.events.filter(e=>(plan.eventIds||[]).includes(e.id)).length;
  refresh();toast(`${label}と残りの未完了予定を合算し、残り${dates.length}日分に再配分したよ`);
 }
-function dailyStudySummaryHTML(date){
+function dailyStudySummaryHTML(date,includeDetails=false){
  let records=data.studies.filter(s=>s.date===date),total=records.reduce((sum,s)=>sum+(Number(s.minutes)||0),0),subjects={};
  records.forEach(s=>{let key=s.subject||'教科未設定';subjects[key]=(subjects[key]||0)+(Number(s.minutes)||0);});
  let subjectRows=Object.entries(subjects).sort((a,b)=>b[1]-a[1]).map(([name,mins])=>`<div class="row between small" style="padding:5px 0"><span>${escapeHTML(name)}</span><b>${Math.floor(mins/60)}時間${mins%60}分</b></div>`).join('');
- return `<div class="stats"><div class="stat"><span class="small muted">勉強時間</span><strong>${Math.floor(total/60)}時間${total%60}分</strong></div><div class="stat"><span class="small muted">記録数</span><strong>${records.length}件</strong></div><div class="stat"><span class="small muted">教科数</span><strong>${Object.keys(subjects).length}教科</strong></div></div>${subjectRows?`<div style="margin-top:8px">${subjectRows}</div>`:'<div class="small muted" style="margin-top:8px">この日の勉強記録はまだありません。</div>'}`;
+ let detailRows=includeDetails&&records.length?`<div class="daily-study-records"><div class="small muted" style="font-weight:750;margin-bottom:7px">この日の学習内容</div>${records.map(s=>{let mins=Number(s.minutes)||0;return `<div class="daily-study-record"><div class="row between" style="gap:8px;align-items:flex-start"><b>${escapeHTML(s.subject||'教科未設定')}</b><strong>${Math.floor(mins/60)?Math.floor(mins/60)+'時間':''}${mins%60}分</strong></div><div class="daily-study-material">教材：${escapeHTML((s.material||'教材未設定').trim()||'教材未設定')}</div>${s.content?`<div class="daily-study-material">内容：${escapeHTML(s.content)}</div>`:''}</div>`;}).join('')}</div>`:'';
+ return `<div class="stats"><div class="stat"><span class="small muted">勉強時間</span><strong>${Math.floor(total/60)}時間${total%60}分</strong></div><div class="stat"><span class="small muted">記録数</span><strong>${records.length}件</strong></div><div class="stat"><span class="small muted">教科数</span><strong>${Object.keys(subjects).length}教科</strong></div></div>${subjectRows?`<div style="margin-top:8px">${subjectRows}</div>`:'<div class="small muted" style="margin-top:8px">この日の勉強記録はまだありません。</div>'}${detailRows}`;
 }
 function renderCalendar(){
  let y=cursor.getFullYear(),m=cursor.getMonth();$('monthLabel').textContent=`${y}年 ${m+1}月`;$('calendarSub').textContent=view==='month'?'月ごとの予定':view==='week'?'週ごとの予定':'1日の予定';
@@ -359,12 +371,13 @@ function renderCalendar(){
  $('calendarGrid').style.gridTemplateColumns=view==='day'?'1fr':'repeat(7,minmax(0,1fr))';$('calendarGrid').innerHTML=html;
  $('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=b.dataset.date;if(view==='day'){}renderCalendar();});
  $('selectedDateLabel').textContent=fmt(selected)+' の予定';
- $('selectedDayStudySummary').innerHTML=`<div class="small muted" style="margin-bottom:7px">この日の勉強時間</div>${dailyStudySummaryHTML(selected)}`;
+ $('selectedDayStudySummary').innerHTML=`<div class="small muted" style="margin-bottom:7px">この日の勉強時間</div>${dailyStudySummaryHTML(selected,true)}`;
  let evs=data.events.filter(e=>e.date===selected).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  selectedEventIds=new Set([...selectedEventIds].filter(id=>data.events.some(e=>e.id===id)));
- $('selectedEvents').innerHTML=evs.length?evs.map(e=>`<div class="event-item"><label style="display:flex;align-items:flex-start;gap:8px;margin:0;flex:1"><input type="checkbox" data-bulk-event="${e.id}" ${selectedEventIds.has(e.id)?'checked':''} style="width:18px;margin-top:3px"><span><div class="event-name">${e.done?'✓ ':''}${escapeHTML(e.title)}</div><div class="event-meta">${e.time||'時刻未設定'} · ${e.duration?e.duration+'分':'時間未設定'} · ${e.type==='study'?'勉強':e.type==='task'?'タスク':'予定'}</div></span></label><div class="actions">${e.round?`<button class="primary small" data-complete-plan="${e.id}">✓ 完了</button><button class="ghost small" data-missed-plan="${e.id}">できなかった</button>`:''}<button class="ghost" data-edit-event="${e.id}">編集</button></div></div>`).join(''):'<div class="empty">この日の予定はまだないよ</div>';
+ $('selectedEvents').innerHTML=evs.length?evs.map(e=>`<div class="event-item"><label style="display:flex;align-items:flex-start;gap:8px;margin:0;flex:1"><input type="checkbox" data-bulk-event="${e.id}" ${selectedEventIds.has(e.id)?'checked':''} style="width:18px;margin-top:3px"><span><div class="event-name">${e.done?'✓ ':''}${escapeHTML(e.title)}</div><div class="event-meta">${e.time||'時刻未設定'} · ${e.duration?e.duration+'分':'時間未設定'} · ${e.type==='study'?'勉強':e.type==='task'?'タスク':'予定'}</div></span></label><div class="actions">${e.type==='study'||e.type==='task'?`<button class="primary small" data-start-study="${e.id}">▶ 勉強開始</button>`:''}${e.round?`<button class="primary small" data-complete-plan="${e.id}">✓ 完了</button><button class="ghost small" data-missed-plan="${e.id}">できなかった</button>`:''}<button class="ghost" data-edit-event="${e.id}">編集</button></div></div>`).join(''):'<div class="empty">この日の予定はまだないよ</div>';
  $('selectedEvents').querySelectorAll('[data-bulk-event]').forEach(c=>c.onchange=()=>{c.checked?selectedEventIds.add(c.dataset.bulkEvent):selectedEventIds.delete(c.dataset.bulkEvent);updateBulkDeleteButton();});
  $('selectedEvents').querySelectorAll('[data-edit-event]').forEach(b=>b.onclick=()=>openEvent(selected,data.events.find(x=>x.id===b.dataset.editEvent)));
+  $('selectedEvents').querySelectorAll('[data-start-study]').forEach(b=>b.onclick=()=>{let ev=data.events.find(x=>x.id===b.dataset.startStudy);if(ev)startStudyFromEvent(ev);});
   $('selectedEvents').querySelectorAll('[data-complete-plan]').forEach(b=>b.onclick=()=>completePlanEvent(b.dataset.completePlan));
   $('selectedEvents').querySelectorAll('[data-missed-plan]').forEach(b=>b.onclick=()=>redistributeMissedPlanEvent(b.dataset.missedPlan));
  updateBulkDeleteButton();
@@ -373,8 +386,8 @@ function renderCalendar(){
 function updateBulkDeleteButton(){let n=selectedEventIds.size,b=$('bulkDeleteEvents');b.textContent=`選択した予定を一括削除（${n}件）`;b.disabled=n===0;}
 $('selectAllDayEvents').onclick=()=>{data.events.filter(e=>e.date===selected).forEach(e=>selectedEventIds.add(e.id));renderCalendar();};
 $('bulkDeleteEvents').onclick=()=>{let ids=[...selectedEventIds].filter(id=>data.events.some(e=>e.id===id));if(!ids.length)return;if(!confirm(`${ids.length}件の予定を削除します。この操作は取り消せません。よろしいですか？`))return;data.events=data.events.filter(e=>!ids.includes(e.id));data.plans.forEach(p=>{p.eventIds=(p.eventIds||[]).filter(id=>!ids.includes(id));});selectedEventIds.clear();refresh();toast(`${ids.length}件の予定を削除したよ`);};
-function renderTasks(){$('taskList').innerHTML=data.tasks.length?data.tasks.slice().sort((a,b)=>(a.due||'').localeCompare(b.due||'')).map(t=>`<div class="listitem"><div class="row between"><label class="checkrow" style="margin:0;flex:1"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span><b style="${t.done?'text-decoration:line-through;color:#999':''}">${escapeHTML(t.title)}</b><div class="small muted">${t.subject?escapeHTML(t.subject)+' · ':''}${t.due?'期限 '+fmt(t.due):'期限なし'}</div></span></label><div class="actions"><button class="ghost" data-edittask="${t.id}">編集</button><button class="danger small" data-deletetask="${t.id}">削除</button></div></div>${t.note?`<div class="small muted">${escapeHTML(t.note)}</div>`:''}</div>`).join(''):'<div class="empty">タスクはまだないよ</div>';
- $('taskList').querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{let t=data.tasks.find(x=>x.id===c.dataset.task);if(!t)return;t.done=c.checked;data.events.forEach(ev=>{if(ev.taskId===t.id)ev.done=t.done;});refresh();});$('taskList').querySelectorAll('[data-edittask]').forEach(b=>b.onclick=()=>editTask(data.tasks.find(x=>x.id===b.dataset.edittask)));$('taskList').querySelectorAll('[data-deletetask]').forEach(b=>b.onclick=()=>{let t=data.tasks.find(x=>x.id===b.dataset.deletetask);if(!t)return;if(!confirm(`「${t.title}」を削除します。関連するカレンダー予定も削除しますか？`))return;data.tasks=data.tasks.filter(x=>x.id!==t.id);data.events=data.events.filter(x=>x.taskId!==t.id);refresh();toast('タスクと関連する予定を削除したよ');});}
+function renderTasks(){$('taskList').innerHTML=data.tasks.length?data.tasks.slice().sort((a,b)=>(a.due||'').localeCompare(b.due||'')).map(t=>`<div class="listitem"><div class="row between"><label class="checkrow" style="margin:0;flex:1"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span><b style="${t.done?'text-decoration:line-through;color:#999':''}">${escapeHTML(t.title)}</b><div class="small muted">${t.subject?escapeHTML(t.subject)+' · ':''}${t.due?'期限 '+fmt(t.due):'期限なし'}</div></span></label><div class="actions"><button class="primary small" data-start-task="${t.id}">▶ 勉強開始</button><button class="ghost" data-edittask="${t.id}">編集</button><button class="danger small" data-deletetask="${t.id}">削除</button></div></div>${t.note?`<div class="small muted">${escapeHTML(t.note)}</div>`:''}</div>`).join(''):'<div class="empty">タスクはまだないよ</div>';
+ $('taskList').querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{let t=data.tasks.find(x=>x.id===c.dataset.task);if(!t)return;t.done=c.checked;data.events.forEach(ev=>{if(ev.taskId===t.id)ev.done=t.done;});refresh();});$('taskList').querySelectorAll('[data-start-task]').forEach(b=>b.onclick=()=>{let t=data.tasks.find(x=>x.id===b.dataset.startTask);if(t)startStudyFromTask(t);});$('taskList').querySelectorAll('[data-edittask]').forEach(b=>b.onclick=()=>editTask(data.tasks.find(x=>x.id===b.dataset.edittask)));$('taskList').querySelectorAll('[data-deletetask]').forEach(b=>b.onclick=()=>{let t=data.tasks.find(x=>x.id===b.dataset.deletetask);if(!t)return;if(!confirm(`「${t.title}」を削除します。関連するカレンダー予定も削除しますか？`))return;data.tasks=data.tasks.filter(x=>x.id!==t.id);data.events=data.events.filter(x=>x.taskId!==t.id);refresh();toast('タスクと関連する予定を削除したよ');});}
 function editTask(t=null){$('taskForm').reset();$('taskId').value=t?.id||'';$('taskTitle').value=t?.title||'';$('taskDue').value=t?.due||'';$('taskSubject').value=t?.subject||'';$('taskNote').value=t?.note||'';$('taskDialog').showModal();}
 $('addTaskBtn').onclick=()=>editTask();$('taskForm').onsubmit=e=>{e.preventDefault();let id=$('taskId').value||uid(),old=data.tasks.find(x=>x.id===id),t={id,title:$('taskTitle').value.trim(),due:$('taskDue').value,subject:$('taskSubject').value,note:$('taskNote').value,done:old?.done||false};if(old)data.tasks=data.tasks.map(x=>x.id===id?t:x);else data.tasks.push(t);let linked=data.events.find(x=>x.taskId===id);if(t.due){if(linked){linked.title=t.title;linked.date=t.due;linked.type='task';linked.done=t.done;linked.note=[t.subject,t.note].filter(Boolean).join(' · ');}else data.events.push({id:uid(),taskId:id,title:t.title,date:t.due,type:'task',time:'',duration:0,done:t.done,note:[t.subject,t.note].filter(Boolean).join(' · ')});}else if(linked){data.events=data.events.filter(x=>x.taskId!==id);}$('taskDialog').close();refresh();toast(t.due?'タスクをカレンダーにも反映したよ':'タスクを保存したよ');};
 function renderStudy(){$('studyTodaySummary').innerHTML=`<h3 class="section-title">今日の勉強時間</h3>${dailyStudySummaryHTML(today())}`;let totals={};data.studies.forEach(s=>totals[s.subject]=(totals[s.subject]||0)+s.minutes);let total=Object.values(totals).reduce((a,b)=>a+b,0);$('studySummary').innerHTML=`<div class="stats"><div class="stat"><span class="small muted">累計勉強時間</span><strong>${Math.floor(total/60)}時間${total%60}分</strong></div><div class="stat"><span class="small muted">記録数</span><strong>${data.studies.length}件</strong></div><div class="stat"><span class="small muted">教科数</span><strong>${Object.keys(totals).length}教科</strong></div></div><div style="margin-top:12px">${Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<div class="listitem"><div class="row between"><b>${escapeHTML(s)}</b><span>${Math.floor(n/60)}時間${n%60}分</span></div><div class="progress"><span style="width:${total?n/total*100:0}%"></span></div></div>`).join('')}</div>`;
@@ -389,6 +402,34 @@ function drawTimer(){let ms=currentPhaseMs(),display=ms,status='計測中',sub='
  $('timerDisplay').textContent=clockText(display);$('timerStatus').textContent=status;$('timerSubstatus').textContent=sub|| (timerState==='idle'?'科目と教材を入力して開始してね':timerState==='paused'?'一時停止中だよ':'計測中…');timerButtons();}
 function timerTickFn(){if(timerMode==='countdown'&&currentPhaseMs()>=timerTargetMs){timerElapsedMs=timerTargetMs;timerState='paused';clearInterval(timerTick);timerTick=null;drawTimer();finishTimer();toast('タイマーが終了し、勉強時間を記録したよ！');return;}if(timerMode==='pomodoro'&&currentPhaseMs()>=(pomoPhase==='study'?pomoStudyMs:pomoBreakMs)){let ended=pomoPhase,limit=ended==='study'?pomoStudyMs:pomoBreakMs;timerElapsedMs=0;timerStartedAt=Date.now();if(ended==='study'){pomoStudyTotalMs+=limit;pomoPhase='break';toast('勉強時間終了！休憩に切り替えるよ');}else{pomoPhase='study';pomoRound++;toast('休憩終了！次の勉強を始めよう');}}drawTimer();}
 function beginTimer(){if(timerMode==='countdown'){let mins=Number($('timerMinutes').value);if(!Number.isFinite(mins)||mins<1){toast('タイマーの分数を入力してね');return;}timerTargetMs=mins*60000;}if(timerMode==='pomodoro'){let a=Number($('pomoStudyMinutes').value),b=Number($('pomoBreakMinutes').value);if(a<1||b<1){toast('勉強時間と休憩時間を入力してね');return;}pomoStudyMs=a*60000;pomoBreakMs=b*60000;pomoPhase='study';pomoRound=1;pomoStudyTotalMs=0;}timerElapsedMs=0;timerStartedAt=Date.now();timerState='running';timerTick=setInterval(timerTickFn,250);drawTimer();}
+function startStudyFromTask(task){
+ startStudyFromDetails({subject:task.subject||'',material:task.title||'',content:task.note||''});
+}
+function startStudyFromEvent(ev){
+ let task=ev.taskId?data.tasks.find(t=>t.id===ev.taskId):null;
+ let plan=findPlanForEvent(ev);
+ if(task){startStudyFromTask(task);return;}
+ let subject=ev.subject||plan?.subject||'';
+ if(!subject&&ev.note)subject=String(ev.note).split(/[・·]/)[0].trim();
+ let content=ev.title||'';
+ if(ev.dailyAmount||ev.dailyPages)content=`${dailyLabel(dailyAmountOf(ev),dailyUnitOf(ev))}：${ev.title||''}`;
+ startStudyFromDetails({subject,material:plan?.name||'',content});
+}
+function startStudyFromDetails({subject='',material='',content=''}){
+ showPage('timer');
+ if(timerState!=='idle'){
+  toast(timerState==='running'?'タイマーはすでに計測中だよ。現在の計測を続けてね':'タイマーが一時停止中だよ。再開するか、終了してから始めてね');
+  return;
+ }
+ let options=Array.from($('timerSubject').options).map(o=>o.value);
+ $('timerSubject').value=options.includes(subject)?subject:'その他';
+ $('timerMaterial').value=material;
+ $('timerContent').value=subject&&!options.includes(subject)?`${subject}・${content}`:content;
+ timerMode='stopwatch';
+ document.querySelectorAll('.timer-mode').forEach(b=>b.classList.toggle('active',b.dataset.timermode==='stopwatch'));
+ $('countdownSettings').classList.add('hide');$('pomodoroSettings').classList.add('hide');
+ drawTimer();beginTimer();toast('勉強開始！タイマーをスタートしたよ');
+}
 function pauseTimer(){if(timerState!=='running')return;timerElapsedMs=currentPhaseMs();timerState='paused';clearInterval(timerTick);timerTick=null;drawTimer();}
 function resumeTimer(){if(timerState!=='paused')return;timerStartedAt=Date.now();timerState='running';timerTick=setInterval(timerTickFn,250);drawTimer();}
 function resetTimer(){if(timerState==='idle')return;if(!confirm('計測を破棄してリセットする？勉強時間は記録されません。'))return;clearInterval(timerTick);timerTick=null;timerState='idle';timerElapsedMs=0;timerTargetMs=0;pomoPhase='study';pomoStudyTotalMs=0;pomoRound=1;drawTimer();}
@@ -478,7 +519,7 @@ function renderDashboard(){
 function syncTaskEvents(){data.tasks.forEach(t=>{let linked=data.events.filter(x=>x.taskId===t.id);if(!t.due){if(linked.length)data.events=data.events.filter(x=>x.taskId!==t.id);return;}let ev=linked[0];if(ev){ev.title=t.title;ev.date=t.due;ev.type='task';ev.done=!!t.done;ev.note=[t.subject,t.note].filter(Boolean).join(' · ');linked.slice(1).forEach(extra=>data.events=data.events.filter(x=>x.id!==extra.id));}else data.events.push({id:uid(),taskId:t.id,title:t.title,date:t.due,type:'task',time:'',duration:0,done:!!t.done,note:[t.subject,t.note].filter(Boolean).join(' · ')});});}
 function applyTheme(){let theme=data.settings?.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=theme;$('themeSelect').value=theme;document.querySelector('meta[name=theme-color]')?.setAttribute('content',theme==='dark'?'#101722':'#f7f9fc');}
 $('themeSelect').onchange=()=>{data.settings.theme=$('themeSelect').value==='dark'?'dark':'light';applyTheme();persistLocal();saveCloud();toast(data.settings.theme==='dark'?'ダークモードに切り替えたよ':'ライトモードに切り替えたよ');};
-function renderAll(){applyTheme();$('weekStartSelect').value=String(Number(data.settings.weekStartDay)||0);syncTaskEvents();renderDashboard();renderCalendar();renderTasks();renderStudy();renderGoals();renderPlanner();$('accountInfo').textContent=currentUser?`ログイン中：${currentUser.email}`:'未ログイン';}
+function renderAll(){normalizeSocialSubjectNames();applyTheme();$('weekStartSelect').value=String(Number(data.settings.weekStartDay)||0);syncTaskEvents();renderDashboard();renderCalendar();renderTasks();renderStudy();renderGoals();renderPlanner();$('accountInfo').textContent=currentUser?`ログイン中：${currentUser.email}`:'未ログイン';}
 $('loginBtn').onclick=async()=>{try{await signInWithPopup(auth,provider);}catch(e){console.error(e);toast('ログインに失敗しました：'+e.code);}};
 $('logoutBtn').onclick=()=>signOut(auth);
 
